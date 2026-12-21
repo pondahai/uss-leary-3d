@@ -1,6 +1,21 @@
 # 走進驅逐艦 USS Leary (DD-879)：第七版
 
-下載 `leary.html`，用瀏覽器打開就能走。只要這一個檔案，不需要安裝，也不需要網路。
+**[線上玩：pondahai.github.io/uss-leary-3d](https://pondahai.github.io/uss-leary-3d/)**
+
+需要用電腦的鍵盤和滑鼠操作，載入後約等幾秒，按「登艦」開始。也可以下載 `leary.html`，用瀏覽器打開，不需要安裝，也不需要網路。
+
+![艦艏外觀](docs/images/bow.jpg)
+
+## 截圖
+以下都是程式裡的 3D 畫面。
+
+<table>
+<tr><td width="50%"><img src="docs/images/amidships.jpg" alt="舯部與主桅" width="100%"><br>舯部與主桅</td><td width="50%"><img src="docs/images/dusk.jpg" alt="黃昏" width="100%"><br>黃昏</td></tr>
+<tr><td width="50%"><img src="docs/images/forecastle.jpg" alt="艏甲板與前砲塔" width="100%"><br>艏甲板與前砲塔</td><td width="50%"><img src="docs/images/bridge.jpg" alt="駕駛台" width="100%"><br>駕駛台</td></tr>
+<tr><td width="50%"><img src="docs/images/cic.jpg" alt="戰情室" width="100%"><br>戰情室</td><td width="50%"><img src="docs/images/engine-room.jpg" alt="後輪機艙" width="100%"><br>後輪機艙</td></tr>
+<tr><td width="50%"><img src="docs/images/berthing.jpg" alt="水兵住艙" width="100%"><br>水兵住艙</td><td width="50%"><img src="docs/images/mess.jpg" alt="水兵餐廳" width="100%"><br>水兵餐廳</td></tr>
+<tr><td width="50%"><img src="docs/images/magazine.jpg" alt="前段彈頭庫" width="100%"><br>前段彈頭庫</td><td width="50%"><img src="docs/images/hangar.jpg" alt="機庫與 DASH 無人直升機" width="100%"><br>機庫與 DASH 無人直升機</td></tr>
+</table>
 
 ## 緣起
 原本我是想要復刻台南的德陽艦，但是網路上沒有詳細設計圖，於是跟 Claude 說改找類似軍艦的詳細設計圖，來打造 3D 網頁版。最後找到的是美國驅逐艦 USS Leary（DD-879）1968 年的整套總佈置圖。
