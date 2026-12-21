@@ -123,7 +123,7 @@ for (const h of D.maghatch) { const y = W.floor(h.l, h.z, h.x); W.addBox(h.z, h.
 /* every vertical ladder: two ends, and the shaft you climb through */
 W.vl = D.vladders.map(v => ({ bot: [v[0] - (v[2] ? .6 : 0), v[1] - (v[3] ? Math.sign(v[3]) * .4 : 0), v[4] === '2' ? D.Y02 : D.h1(v[1], v[0])], top: [v[0] + v[2], v[1] + v[3], v[5] === '3' ? D.Y03 : D.YHR] }));
 for (const [z, x, i, t, u, l] of D.hatches) { const m = D.mach[i]; W.vl.push({ bot: [...u, m.up], top: [...t, D.h0(t[1], t[0])], via: [z, x], m: 1 }, { bot: [...l, m.lo], top: [...u, m.up], via: [z, x], m: 1 }); }
-for (const h of D.maghatch) W.vl.push({ bot: [...h.dn, W.floor(h.d, ...h.dn)], top: [...h.up, W.floor(h.l, ...h.up)], via: h.via || [h.z, h.x], m: 1 });
+for (const h of D.maghatch) W.vl.push({ bot: [...h.dn, W.floor(h.d, ...h.dn)], top: [...h.up, W.floor(h.l, ...h.up)], via: h.via || [h.z, h.x], at: [h.z, h.x], m: 1 });
 /* ---------------- ground ---------------- */
 const LAD = D.ladders.map(l => { const [zb, zt, x0, x1, a, b] = l; const xm = (x0 + x1) / 2; if (D.plat[a]) return { zb, zt, x0, x1, l: a, yb: W.floor(a, zb, xm), yt: b === '0' ? D.h0(xm, zt) : W.floor(b, zt, xm) }; const yb = a === '0' ? D.h0(xm, zb) : D.h1(xm, zb), yt = b === '1' ? D.h1(xm, zt) : b === 'P' ? D.YPH : D.Y02; return { zb, zt, x0, x1, yb, yt }; });
 W.lad = LAD;
@@ -148,6 +148,12 @@ const put = (o, z0, z1, x0, x1) => { for (let i = Math.floor((z0 - 1) / CS); i <
 for (const s of segs) put(s, Math.min(s.a[0], s.b[0]), Math.max(s.a[0], s.b[0]), Math.min(s.a[1], s.b[1]), Math.max(s.a[1], s.b[1]));
 for (const b of boxes) { const r = Math.hypot(b.hz, b.hx); put(b, b.z - r, b.z + r, b.x - r, b.x + r); }
 W.R = .62;
+/* the foot of a hatch ladder, as drawn */
+W.ladFoot = h => { if (h.inc) return [h.z - h.inc * (h.rz + .5), h.x]; const s = h.v[1] === '+' ? 1 : -1; return h.v[0] === 'z' ? [h.z + s * (h.rz - .28), h.x] : [h.z, h.x + s * (h.rx - .28)]; };
+/* ladders within reach. core: at the spot where you step on or off; otherwise anywhere beside the ladder, with no wall between */
+W.ladders = (z, x, y) => { let up = null, dn = null; const beside = (v, l, r) => { const c = v.at || v.via; return c && Math.hypot(z - c[0], x - c[1]) < r && W.clear(l, z, x, c[0], c[1]); }; const lv = W.where(z, x, y).lvl, l = lv === 'U' || lv === 'L' ? 'M' : lv; const pick = (o, v, d, core) => !o || core > o.core || core === o.core && d < o.d ? { v, d, core } : o;
+  for (const v of W.vl) { const db = Math.hypot(z - v.bot[0], x - v.bot[1]), dt = Math.hypot(z - v.top[0], x - v.top[1]); if (Math.abs(y - v.bot[2]) < 2 && (db < 2.4 || beside(v, l, 3.4))) up = pick(up, v, db, db < 2.4 ? 1 : 0); if (Math.abs(y - v.top[2]) < 1.5 && (dt < 2 || beside(v, l, 3))) dn = pick(dn, v, dt, dt < 2 ? 1 : 0); }
+  if (up && dn && up.core !== dn.core) up.core ? dn = null : up = null; return { up, dn }; };
 W.collide = (z, x, y, R = W.R) => {
   const lo = y + 1.2, hi = y + (y < -9.6 || (y < -2 && z > 357.1) ? 2.6 : y < -2 && z > 332.6 ? 3.8 : y < -2 ? 4.8 : 5.2);
   for (let it = 0; it < 4; it++) {
