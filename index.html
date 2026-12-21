@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登艦：USS Leary DD-879</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#e9f0f2;--dim:#a9bdc5;--sea:#0d2029;--line:#7fb0c2;--amber:#ffc24a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000c;opacity:0;transition:opacity .3s}
+.on .hud{opacity:1}
+#room{left:24px;top:20px;max-width:46vw}
+#rn{font-size:26px;font-weight:700;line-height:1.25}
+#re{color:#dbe7eb}
+#rm{font-size:14px;color:var(--amber);font-variant-numeric:tabular-nums}
+#map{position:fixed;right:20px;top:20px;width:320px;height:180px;border:1px solid #7fb0c266;border-radius:4px;visibility:hidden}
+.on #map{visibility:visible}
+#dot{left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#ffffffc0}
+#aim{left:50%;top:calc(50% + 22px);transform:translateX(-50%);text-align:center;font-size:15px}
+#aim i{display:block;font-style:normal;font-size:13px}
+#aim .p{color:#8fe0a8}#aim .g{color:#ffae6b}
+#hint{left:50%;bottom:96px;transform:translateX(-50%);background:#0d2029d9;border:1px solid var(--line);border-radius:4px;padding:4px 14px;transition:none}
+.on #hint{opacity:0}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#0d2029d9;padding:6px 18px;border-radius:4px;opacity:0;transition:opacity .3s;pointer-events:none}
+#foot{left:24px;bottom:18px;font-size:14px;color:var(--dim)}
+#legend{right:20px;top:212px;font-size:14px;background:#0d2029d9;padding:8px 14px;border-radius:4px;display:none}
+.src #legend{display:block}
+#legend b{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;background:#2fb866}#legend b.g{background:#ff8a2b}
+#keys{position:fixed;left:24px;bottom:52px;background:#0d2029e6;border-radius:6px;padding:16px 20px;display:none;font-size:15px;pointer-events:none}
+.help.on #keys{display:block}
+#start{position:fixed;inset:0;display:grid;align-items:center;padding:0 7vw;background:linear-gradient(90deg,#0a1a22f5 0,#0a1a22d9 38%,#0a1a2220 78%);overflow:auto}
+.on #start{display:none}
+#start>div{max-width:540px;padding:28px 0}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.12;margin:0 0 14px;text-wrap:balance}
+#start p{color:#cbdbe1;margin:0 0 18px;max-width:34em}
+button{font:inherit;font-size:19px;font-weight:700;color:#14232a;background:var(--amber);border:0;border-radius:4px;padding:10px 38px;cursor:pointer}
+button:hover{background:#ffd27a}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{background:#6d7f86;cursor:progress}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:24px 0 18px;font-size:15px}
+dt{font-weight:700;white-space:nowrap}dd{margin:0;color:var(--dim)}
+#keys dl{margin:0}
+a{color:#9fd3e6}small{color:var(--dim);font-size:13px;display:block;max-width:44em}
+#tele{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,auto);gap:2px 20px;color:var(--dim)}#tele b{color:var(--ink);margin-right:8px}
+@media(max-width:760px){#map{width:200px;height:112px;right:10px;top:10px}#room{left:12px;top:12px}#rn{font-size:20px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="room" class="hud"><div id="rn"></div><div id="re"></div><div id="rm"></div></div>
+<canvas id="map" width="640" height="360"></canvas>
+<div id="dot" class="hud"></div><div id="aim" class="hud"></div><div id="hint" class="hud"></div><div id="toast" role="status"></div>
+<div id="legend" class="hud"><div><b></b>位置依 1968 年圖面</div><div><b class="g"></b>推測，圖上沒有</div></div>
+<div id="foot" class="hud">H 操作說明</div>
+<div id="keys"><dl><dt>WASD</dt><dd>走動，Shift 快跑，Space 跳</dd><dt>E</dt><dd>開關門、爬直梯與艙口</dd><dt>F / L</dt><dd>手電筒／艙內燈</dd><dt>T</dt><dd>白天、黃昏、夜晚</dd><dt>C</dt><dd>用顏色標出依圖與推測</dd><dt>M / G</dt><dd>平面圖／畫質</dd><dt>O</dt><dd>空拍視角</dd></dl><ul id="tele"></ul></div>
+<div id="start"><div>
+<h1>走進驅逐艦 USS Leary</h1>
+<p>美國海軍基林級驅逐艦 DD-879。船體、甲板、艙間隔牆與家具位置，照 1968 年的艦艇總布置圖重建。目前可走外部甲板、主甲板艙間、01 甲板、駕駛台、戰情室、直升機庫，水兵與士官長住艙、水兵餐廳、兩座五吋砲塔與彈藥庫、舵機艙與各層庫房，以及最底下的兩間鍋爐艙與兩間輪機艙。</p>
+<button id="go" disabled>建造中…</button>
+<dl><dt>WASD＋滑鼠</dt><dd>走動與轉頭，Shift 快跑</dd><dt>E</dt><dd>開關門、爬直梯</dd><dt>1–9、0</dt><dd>直接到駕駛台、戰情室等地點，0 到鍋爐艙，B 到住艙，N 到砲塔與彈藥庫，K 到舵機艙與庫房，J 到發電機室、錨鏈艙等小艙間</dd><dt>H</dt><dd>其他按鍵</dd></dl>
+<small>圖面來源：<a href="https://archive.org/details/dd879bogp1968" target="_blank" rel="noopener">USS Leary DD-879 Booklet of General Plans, 1968（archive.org）</a>。設備外形、管線、燈具與配色是推測，按 C 可以看出哪些不在圖上。</small>
+</div></div>
+<script src="lib/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/build.js"></script>
+<script src="js/berthing.js"></script>
+<script src="js/guns.js"></script>
+<script src="js/stores.js"></script>
+<script src="js/machinery.js"></script>
+<script src="js/topside.js"></script>
+<script src="js/outdoor.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
