@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>登艦：USS Leary DD-879</title>
 <meta name="description" content="依 1968 年總佈置圖製作的 3D 網頁版。走進駕駛台、戰情室、砲塔、鍋爐艙、輪機艙與水兵住艙，打開瀏覽器就能登艦。">
 <meta property="og:type" content="website">
@@ -55,6 +55,30 @@ dt{font-weight:700;white-space:nowrap}dd{margin:0;color:var(--dim)}
 a{color:#9fd3e6}small{color:var(--dim);font-size:13px;display:block;max-width:44em}
 #tele{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,auto);gap:2px 20px;color:var(--dim)}#tele b{color:var(--ink);margin-right:8px}
 @media(max-width:760px){#map{width:200px;height:112px;right:10px;top:10px}#room{left:12px;top:12px}#rn{font-size:20px}}
+.tc,#tui,#menu{display:none}.touch .kb,.touch #foot,.touch #hint,.touch #keys{display:none}.touch .tc{display:block}.touch dl.tc{display:grid}
+.touch,.touch #gl{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.touch #start,.touch #menu{touch-action:pan-y}
+.touch.on #tui{display:block}
+#tui button,#menu button{font-size:16px;font-weight:600;line-height:1.3;color:var(--ink);background:#0d2029d9;border:1px solid #7fb0c299;padding:10px 12px;min-height:46px;min-width:46px;touch-action:manipulation}
+#tui button:active,#menu button:active{background:#2a5165}
+#stick{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:120px;height:120px;border:2px solid #ffffff59;border-radius:50%;background:#0d202940;pointer-events:none;opacity:.6}
+#stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#ffffff80}
+#stick.live{opacity:1}#stick.run{border-color:var(--amber)}#stick.run i{background:var(--amber)}
+#act[hidden]{display:none}#tui #act{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));max-width:44vw;background:var(--amber);color:#14232a;border:0;font-weight:700;min-height:56px;padding:10px 18px}
+#tour{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));display:flex;align-items:center}
+#tour span{background:#0d2029d9;border:solid #7fb0c299;border-width:1px 0;height:46px;line-height:44px;padding:0 8px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tour #prev{border-radius:4px 0 0 4px}#tour #next{border-radius:0 4px 4px 0}
+#ud{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));display:none;gap:8px}.fly #ud{display:flex}
+.touch #map{width:168px;height:94px;top:calc(10px + env(safe-area-inset-top));right:calc(66px + env(safe-area-inset-right))}
+#tui #mbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:0;font-size:22px;z-index:3}
+.touch #room{left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));max-width:calc(100vw - 260px)}.touch #rn{font-size:19px}.touch #re{font-size:13px;line-height:1.35}.touch #rm{font-size:12.5px}
+.touch #legend{top:calc(112px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+.touch #toast{white-space:nowrap;top:24%}
+.touch.on.menu #menu{display:block}
+#menu{position:fixed;z-index:2;top:0;right:0;bottom:0;width:min(420px,100vw);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#0d2029f2;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 16px}
+#menu h2{font-size:15px;color:var(--amber);margin:18px 0 8px}#menu h2:first-child{margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#menu button{text-align:left;font-weight:400}
+.touch #start{padding:0 calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left));background:#0a1a22d1}.touch #go{min-height:52px}
 </style>
 </head>
 <body>
@@ -63,14 +87,17 @@ a{color:#9fd3e6}small{color:var(--dim);font-size:13px;display:block;max-width:44
 <canvas id="map" width="640" height="360"></canvas>
 <div id="dot" class="hud"></div><div id="aim" class="hud"></div><div id="hint" class="hud"></div><div id="toast" role="status"></div>
 <div id="legend" class="hud"><div><b></b>位置依 1968 年圖面</div><div><b class="g"></b>推測，圖上沒有</div></div>
+<div id="tui"><div id="stick"><i></i></div><button id="act" hidden></button><div id="ud"><button id="down">下降</button><button id="up">上升</button></div><div id="tour"><button id="prev" aria-label="上一站">‹</button><span id="stop">導覽</span><button id="next" aria-label="下一站">›</button></div><button id="mbtn" aria-label="地點與設定" aria-expanded="false">☰</button></div>
+<div id="menu"></div>
 <div id="foot" class="hud">H 操作說明</div>
 <div id="keys"><dl><dt>WASD</dt><dd>走動，Shift 快跑，Space 跳</dd><dt>E</dt><dd>開關門、爬直梯與艙口</dd><dt>F / L</dt><dd>手電筒／艙內燈</dd><dt>T</dt><dd>白天、黃昏、夜晚</dd><dt>C</dt><dd>用顏色標出依圖與推測</dd><dt>M / G</dt><dd>平面圖／畫質</dd><dt>O</dt><dd>空拍視角</dd></dl><ul id="tele"></ul></div>
 <div id="start"><div>
 <h1>走進驅逐艦 USS Leary</h1>
 <p>美國海軍基林級驅逐艦 DD-879。船體、甲板、艙間隔牆與家具位置，照 1968 年的艦艇總布置圖重建。目前可走外部甲板、主甲板艙間、01 甲板、駕駛台、戰情室、直升機庫，水兵與士官長住艙、水兵餐廳、兩座五吋砲塔與彈藥庫、舵機艙與各層庫房，以及最底下的兩間鍋爐艙與兩間輪機艙。</p>
 <button id="go" disabled>建造中…</button>
-<dl><dt>WASD＋滑鼠</dt><dd>走動與轉頭，Shift 快跑</dd><dt>E</dt><dd>開關門、爬直梯</dd><dt>1–9、0</dt><dd>直接到駕駛台、戰情室等地點，0 到鍋爐艙，B 到住艙，N 到砲塔與彈藥庫，K 到舵機艙與庫房，J 到發電機室、錨鏈艙等小艙間</dd><dt>H</dt><dd>其他按鍵</dd></dl>
-<small>圖面來源：<a href="https://archive.org/details/dd879bogp1968" target="_blank" rel="noopener">USS Leary DD-879 Booklet of General Plans, 1968（archive.org）</a>。設備外形、管線、燈具與配色是推測，按 C 可以看出哪些不在圖上。</small>
+<dl class="tc"><dt>左側搖桿</dt><dd>走動，推到底再往外拉是快跑</dd><dt>右側滑動</dt><dd>轉頭</dd><dt>黃色按鈕</dt><dd>靠近門或直梯時出現，點了開門或爬梯</dd><dt>‹ 導覽 ›</dt><dd>一站一站看重點艙間</dd><dt>☰</dt><dd>所有地點與設定</dd></dl>
+<dl class="kb"><dt>WASD＋滑鼠</dt><dd>走動與轉頭，Shift 快跑</dd><dt>E</dt><dd>開關門、爬直梯</dd><dt>1–9、0</dt><dd>直接到駕駛台、戰情室等地點，0 到鍋爐艙，B 到住艙，N 到砲塔與彈藥庫，K 到舵機艙與庫房，J 到發電機室、錨鏈艙等小艙間</dd><dt>H</dt><dd>其他按鍵</dd></dl>
+<small>圖面來源：<a href="https://archive.org/details/dd879bogp1968" target="_blank" rel="noopener">USS Leary DD-879 Booklet of General Plans, 1968（archive.org）</a>。設備外形、管線、燈具與配色是推測，<span class="kb">按 C 可以看出哪些不在圖上。</span><span class="tc">選單裡的「標出推測」可以看出哪些不在圖上。</span></small>
 </div></div>
 <script>
 /**
@@ -1495,6 +1522,8 @@ B.draught = (z, side, top) => { const c = document.createElement('canvas'); c.wi
 /* Open-air rendering: paint and weathering shader, sky occlusion from a height map of the ship, wave slopes, sky light. */
 (function () {
 const T = THREE, W = window.W, D = W.D, B = window.B, OUT = window.OUT = {};
+/* phones and tablets get a lighter version of the shaders */
+OUT.lite = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && /Android|iPhone|iPad|Mobile/.test(navigator.userAgent); const LT = OUT.lite;
 /* the ship seen from above: x -24..24, z -8..396, 4 texels per foot */
 const HW = 192, HL = 1616, blank = (w, h) => { const t = new T.DataTexture(new Uint16Array(w * h).fill(T.DataUtils.toHalfFloat(-20)), w, h, T.RedFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
 /* tiling sea: slopes and height from about 90 waves whose lengths divide the tile */
@@ -1503,12 +1532,12 @@ const waves = () => { const N = 256, h = new Float32Array(N * N), sx = new Float
   const mx = a => a.reduce((p, v) => Math.max(p, Math.abs(v)), 0), H = mx(h), S = Math.max(mx(sx), mx(sy)), d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { d[i*4] = 127.5 + 127.5 * sx[i] / S; d[i*4+1] = 127.5 + 127.5 * sy[i] / S; d[i*4+2] = 127.5 + 127.5 * h[i] / H; d[i*4+3] = 255; }
   const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
 OUT.uniforms = { uHm: { value: blank(4, 4) }, uWl: { value: blank(4, 1) }, uWv: { value: waves() }, uShA: { value: new T.Color() }, uShS: { value: new T.Color() } };
-OUT.HM = 'uniform sampler2D uHm;float Hs(vec2 p){return texture2D(uHm,vec2((p.x+24.)/48.,(p.y+8.)/404.)).r;}';
+OUT.HM = 'uniform highp sampler2D uHm;float Hs(vec2 p){return texture2D(uHm,vec2((p.x+24.)/48.,(p.y+8.)/404.)).r;}';
 /* render the heights once, drop anything thinner than about a foot (rails, wires, poles), upload */
-OUT.bake = (ren, scene, hide) => { const rt = new T.WebGLRenderTarget(HW, HL, { type: T.FloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter }), cam = new T.OrthographicCamera(-500, 500, 500, -500, 1, 2000); cam.position.set(0, 600, 190); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 190); cam.updateMatrixWorld();
-  const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); const cc = ren.getClearColor(new T.Color()).clone(), ca = ren.getClearAlpha(); ren.setClearColor(0, 0); scene.overrideMaterial = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying float y;void main(){vec4 w=modelMatrix*vec4(position,1.);y=w.y;gl_Position=vec4(w.x/24.,(w.z+8.)/202.-1.,1.-(w.y+30.)/46.,1.);}', fragmentShader: 'varying float y;void main(){gl_FragColor=vec4(y,0.,0.,1.);}' });
-  ren.setRenderTarget(rt); ren.clear(); ren.render(scene, cam); const px = new Float32Array(HW * HL * 4); ren.readRenderTargetPixels(rt, 0, 0, HW, HL, px); ren.setRenderTarget(null); scene.overrideMaterial = null; ren.setClearColor(cc, ca); hide.forEach((o, i) => o.visible = vis[i]); rt.dispose();
-  let a = new Float32Array(HW * HL); for (let i = 0; i < a.length; i++) a[i] = px[i*4+3] > .5 ? px[i*4] : -20;
+OUT.bake = (ren, scene, hide) => { const rt = new T.WebGLRenderTarget(HW, HL, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }), cam = new T.OrthographicCamera(-500, 500, 500, -500, 1, 2000); cam.position.set(0, 600, 190); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 190); cam.updateMatrixWorld();
+  const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); const cc = ren.getClearColor(new T.Color()).clone(), ca = ren.getClearAlpha(); ren.setClearColor(0, 0); scene.overrideMaterial = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying float y;void main(){vec4 w=modelMatrix*vec4(position,1.);y=w.y;gl_Position=vec4(w.x/24.,(w.z+8.)/202.-1.,1.-(w.y+30.)/46.,1.);}', fragmentShader: 'varying float y;void main(){float q=clamp((y+30.)/256.,0.,.999)*255.;gl_FragColor=vec4(floor(q)/255.,fract(q),0.,1.);}' });
+  ren.setRenderTarget(rt); ren.clear(); ren.render(scene, cam); const px = new Uint8Array(HW * HL * 4); ren.readRenderTargetPixels(rt, 0, 0, HW, HL, px); ren.setRenderTarget(null); scene.overrideMaterial = null; ren.setClearColor(cc, ca); hide.forEach((o, i) => o.visible = vis[i]); rt.dispose();
+  let a = new Float32Array(HW * HL); for (let i = 0; i < a.length; i++) a[i] = px[i*4+3] > 127 ? (px[i*4] + px[i*4+1] / 255) / 255 * 256 - 30 : -20;
   const pass = (f, dx, dy, r) => { const o = new Float32Array(a.length); for (let y = 0; y < HL; y++) for (let x = 0; x < HW; x++) { let v = a[y * HW + x]; for (let k = -r; k <= r; k++) { const X = x + dx * k, Y = y + dy * k; if (X >= 0 && Y >= 0 && X < HW && Y < HL) v = f(v, a[Y * HW + X]); } o[y * HW + x] = v; } a = o; }; for (const f of [Math.min, Math.max]) { pass(f, 1, 0, 2); pass(f, 0, 1, 2); }
   const t = new T.DataTexture(Uint16Array.from(a, v => T.DataUtils.toHalfFloat(v)), HW, HL, T.RedFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; OUT.uniforms.uHm.value = t; OUT.height = a;
   /* half breadth at the waterline, for foam */
@@ -1518,7 +1547,7 @@ OUT.bake = (ren, scene, hide) => { const rt = new T.WebGLRenderTarget(HW, HL, { 
 const LIB = OUT.HM + `uniform vec3 uShS;
 float bnd(float v){return smoothstep(0.,1.,v);}
 float ln(float u,float p,float w){float d=abs(fract(u/p+.5)-.5)*p,f=max(fwidth(u),1e-4);return (1.-smoothstep(w,w+f*1.5,d))*min(1.,w*3./f);}
-float skyAo(vec3 p,vec3 n){vec3 q=p+n*.4;float fl=abs(n.y),s=0.,w=0.;for(int i=0;i<8;i++){float a=float(i)*.7854+.39;vec2 d=vec2(cos(a),sin(a));float k=fl+max(0.,dot(n.xz,d))*(1.-fl)+.001;float t=max(max((Hs(q.xz+d*1.1)-q.y-.25)/1.1,(Hs(q.xz+d*2.8)-q.y)/2.8),(Hs(q.xz+d*6.5)-q.y)/6.5);t=clamp(t,0.,4.);s+=k*(1.-t/sqrt(1.+t*t));w+=k;}float o=s/w;o*=mix(1.,.8,smoothstep(1.,3.5,Hs(q.xz)-q.y));o*=1.-.45*max(0.,-n.y);return mix(.42,1.,o);}
+float skyAo(vec3 p,vec3 n){vec3 q=p+n*.4;float fl=abs(n.y),s=0.,w=0.;for(int i=0;i<${LT ? 4 : 8};i++){float a=float(i)*${LT ? 1.5708 : .7854}+.39;vec2 d=vec2(cos(a),sin(a));float k=fl+max(0.,dot(n.xz,d))*(1.-fl)+.001;float t=max(max((Hs(q.xz+d*1.1)-q.y-.25)/1.1,(Hs(q.xz+d*2.8)-q.y)/2.8),(Hs(q.xz+d*6.5)-q.y)/6.5);t=clamp(t,0.,4.);s+=k*(1.-t/sqrt(1.+t*t));w+=k;}float o=s/w;o*=mix(1.,.8,smoothstep(1.,3.5,Hs(q.xz)-q.y));o*=1.-.45*max(0.,-n.y);return mix(.42,1.,o);}
 `;
 OUT.patch = (m, hull, U, NOISE) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uSrc: U.uSrc, uHm: U.uHm, uShS: U.uShS });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float src;' + (hull ? 'attribute float dt;varying float vD;' : '') + 'varying float vS;varying vec3 vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=src;' + (hull ? 'vD=dt;' : '') + 'vWp=(modelMatrix*vec4(position,1.)).xyz;vWn=mat3(modelMatrix)*normal;');
@@ -1561,7 +1590,7 @@ if(fin==2&&vWn.y>.7&&dk<22.){vec3 q=vWp*22.;vec2 gr=vec2(n3(q+vec3(.8,0.,0.)),n3
   m.customProgramCacheKey = () => hull ? 'h7' : 'e7'; return m; };
 
 /* ---- sea ---- */
-OUT.sea = (SKY, cut) => SKY + OUT.HM + `varying vec3 v;uniform float uIn;uniform sampler2D uWv,uWl;uniform vec3 uShA,uShS;
+OUT.sea = (SKY, cut) => SKY + OUT.HM + `varying vec3 v;uniform float uIn;uniform highp sampler2D uWv,uWl;uniform vec3 uShA,uShS;
 vec3 wv(vec2 p,float s,vec2 d){return texture2D(uWv,p/s+d*uT/s).xyz*2.-1.;}
 void main(){vec2 p=v.xz;${cut}
 vec3 e=v-cameraPosition;float r=length(e);vec3 d=e/r;
@@ -1578,9 +1607,9 @@ vec3 rf=sky(R,false);float sh=0.,hit=0.;
 if(abs(p.x)<200.&&p.y>-160.&&p.y<550.){
  /* the ship mirrored in the water, and her shadow on it: both marched through the height map */
  float hx=length(R.xz);vec2 m=R.xz/max(hx,1e-3);float up=R.y/max(hx,1e-3),t=abs(p.x)>22.?(abs(p.x)-22.)/max(-m.x*sign(p.x),1e-3):.6;
- if(t<420.){float s=1.5;for(int i=0;i<17;i++){vec2 q=p+m*t;float hq=Hs(q);if(t*up<hq&&hq>1.){hit=1.;float y=t*up;vec3 k=y<1.1?vec3(.02):vec3(.262,.318,.346);rf=k*(uShA+uShS*max(0.,-m.x*sign(uSun.x)*0.+sign(uSun.x)*sign(p.x)));break;}t+=s;s*=1.14;}}
+ if(t<420.){float s=1.5;for(int i=0;i<${LT ? 10 : 17};i++){vec2 q=p+m*t;float hq=Hs(q);if(t*up<hq&&hq>1.){hit=1.;float y=t*up;vec3 k=y<1.1?vec3(.02):vec3(.262,.318,.346);rf=k*(uShA+uShS*max(0.,-m.x*sign(uSun.x)*0.+sign(uSun.x)*sign(p.x)));break;}t+=s;s*=${LT ? 1.3 : 1.14};}}
  float hs=length(uSun.xz);vec2 ms=uSun.xz/hs;float us=uSun.y/hs,ts=abs(p.x)>22.?(abs(p.x)-22.)/max(-ms.x*sign(p.x),1e-3):.6;
- if(ts*us<60.)for(int i=0;i<11;i++){if(ts*us+.5<Hs(p+ms*ts))sh+=.5;ts+=4.;}
+ if(ts*us<60.)for(int i=0;i<${LT ? 6 : 11};i++){if(ts*us+.5<Hs(p+ms*ts))sh+=.5;ts+=${LT ? '7.' : '4.'};}
  sh=min(sh,1.);}
 vec3 c=mix((deep+sc)*(1.-.45*sh),rf,F);
 /* glitter */
@@ -1598,6 +1627,38 @@ gl_FragColor=vec4(c,1.);
 /* ---- light from the whole sky, refiltered when the time of day changes ---- */
 OUT.env = (ren, scene, U, SKY) => { const pm = new T.PMREMGenerator(ren), s = new T.Scene(), m = new T.Mesh(new T.SphereGeometry(50, 32, 20), new T.ShaderMaterial({ uniforms: U, side: T.BackSide, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: SKY.replace('pow(s,900.)*8.+', '') + 'varying vec3 v;void main(){vec3 d=normalize(v);vec3 c=sky(d,true);if(d.y<0.)c=mix(c*.55,vec3(.007,.036,.05)*(.3+uSkyA*2.)+uSkyB*.08,smoothstep(0.,-.25,d.y));gl_FragColor=vec4(c,1.);}' })); s.add(m); let old = null; return () => { const rt = pm.fromScene(s, 0, .1, 200); scene.environment = rt.texture; if (old) old.dispose(); old = rt; }; };
 })();
+
+</script>
+<script>
+/* Phone and tablet controls: a stick on the left, drag to look on the right, buttons for doors, places and settings, and a tour. */
+window.TouchUI = api => {
+const D = window.W.D, W = window.W, { P, go, keys, mv, turn, cmd, use, toast } = api, $ = s => document.querySelector(s), B = document.body, gl = $('#gl');
+const on = () => { if (!B.classList.contains('touch')) { B.classList.add('touch'); api.size(); } };
+if (window.OUT.lite) on(); addEventListener('touchstart', on, { passive: true });
+/* ---- stick and look ---- */
+const base = $('#stick'), knob = base.firstElementChild, R = 52; let st = null, lk = null;
+const rest = () => { st = null; mv.f = mv.r = 0; mv.run = false; base.classList.remove('live', 'run'); base.style.left = base.style.top = base.style.bottom = ''; knob.style.transform = ''; };
+const push = t => { const dx = t.clientX - st.x, dy = t.clientY - st.y, l = Math.hypot(dx, dy), k = Math.min(1, l / R), a = k < .14 ? 0 : (k - .14) / .86, n = l || 1; mv.r = dx / n * a; mv.f = -dy / n * a; mv.run = l > R * 1.45; base.classList.toggle('run', mv.run); knob.style.transform = `translate(${dx / n * k * R}px,${dy / n * k * R}px)`; };
+gl.addEventListener('touchstart', e => { e.preventDefault(); menu(false); for (const t of e.changedTouches) { if (!st && t.clientX < innerWidth * .45 && t.clientY > innerHeight * .3) { st = { id: t.identifier, x: t.clientX, y: t.clientY }; base.classList.add('live'); base.style.left = t.clientX - 60 + 'px'; base.style.top = t.clientY - 60 + 'px'; base.style.bottom = 'auto'; } else if (!lk) lk = { id: t.identifier, x: t.clientX, y: t.clientY }; } }, { passive: false });
+gl.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) { if (st && t.identifier === st.id) push(t); else if (lk && t.identifier === lk.id) { turn(t.clientX - lk.x, t.clientY - lk.y, .0052); lk.x = t.clientX; lk.y = t.clientY; } } }, { passive: false });
+const end = e => { for (const t of e.changedTouches) { if (st && t.identifier === st.id) rest(); if (lk && t.identifier === lk.id) lk = null; } }; gl.addEventListener('touchend', end); gl.addEventListener('touchcancel', end);
+const idle = () => { rest(); lk = null; keys.Space = keys.KeyQ = 0; }; addEventListener('blur', idle); document.addEventListener('visibilitychange', () => document.hidden && idle()); addEventListener('resize', idle);
+document.addEventListener('gesturestart', e => e.preventDefault());
+/* ---- buttons ---- */
+$('#act').addEventListener('click', use);
+for (const [s, k] of [['#up', 'Space'], ['#down', 'KeyQ']]) { const b = $(s); b.addEventListener('pointerdown', e => { keys[k] = 1; b.setPointerCapture(e.pointerId); }); for (const v of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(v, () => keys[k] = 0); }
+const menu = o => { const v = o === undefined ? !B.classList.contains('menu') : o; B.classList.toggle('menu', v); $('#mbtn').setAttribute('aria-expanded', v); }; $('#mbtn').addEventListener('click', () => menu());
+const visit = t => { idle(); go(t[1], t[2], t.f ? W.floor(t[3], t[1], t[2]) : t[3], t[4]); toast(t[0]); };
+const fl = a => a.map(t => Object.assign(t.slice(), { f: 1 })), sets = [['甲板與上層', D.tele], ['鍋爐艙、輪機艙', D.teleM], ['住艙、餐廳', fl(D.teleB)], ['砲塔、彈藥庫', D.teleG], ['舵機艙、庫房', D.teleC], ['其他小艙間', D.teleD]];
+const el = (tag, txt, cls) => { const x = document.createElement(tag); x.textContent = txt; if (cls) x.className = cls; return x; }, panel = $('#menu'), tools = el('div', '', 'grid');
+for (const [t, c] of [['空拍／步行', 'KeyO'], ['白天／黃昏／夜晚', 'KeyT'], ['手電筒', 'KeyF'], ['艙內燈', 'KeyL'], ['平面圖', 'KeyM'], ['標出推測', 'KeyC'], ['畫質', 'KeyG']]) { const b = el('button', t); b.addEventListener('click', () => { idle(); cmd(c); if (c === 'KeyO') menu(false); }); tools.append(b); }
+if (document.documentElement.requestFullscreen) { const b = el('button', '全螢幕'); b.addEventListener('click', () => { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); r && r.catch(() => {}); menu(false); }); tools.append(b); }
+panel.append(el('h2', '設定'), tools);
+for (const [n, L] of sets) { const g = el('div', '', 'grid'); for (const t of L) { const b = el('button', t[0]); b.addEventListener('click', () => { visit(t); menu(false); }); g.append(b); } panel.append(el('h2', n), g); }
+/* ---- tour ---- */
+const pick = (L, ...i) => i.map(k => L[k]), T = [...pick(D.tele, 2, 0, 1, 8, 3, 4, 6, 5, 7), ...pick(fl(D.teleB), 0, 3), ...pick(D.teleG, 0, 2), ...D.teleM.slice(0, 2), D.teleC[0]]; let ti = -1;
+const stop = d => { ti = ti < 0 ? (d > 0 ? 0 : T.length - 1) : (ti + d + T.length) % T.length; visit(T[ti]); $('#stop').textContent = ti + 1 + '／' + T.length; }; $('#prev').addEventListener('click', () => stop(-1)); $('#next').addEventListener('click', () => stop(1));
+};
 
 </script>
 <script>
@@ -1633,7 +1694,7 @@ function build() {
 }
 let flag, flagP;
 /* ---------- sky, sea, light ---------- */
-const sun = new T.DirectionalLight('#ffffff', 3), hemi = new T.HemisphereLight('#bcd0de', '#4a5a62', .9), torch = new T.SpotLight('#fff0d8', 0, 130, .42, .5, 1.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .12; scene.add(sun, sun.target, hemi); cam.add(torch, torch.target); torch.position.set(.4, -.5, 0); torch.target.position.set(0, 0, -5);
+const sun = new T.DirectionalLight('#ffffff', 3), hemi = new T.HemisphereLight('#bcd0de', '#4a5a62', .9), torch = new T.SpotLight('#fff0d8', 0, 130, .42, .5, 1.2); sun.castShadow = true; sun.shadow.mapSize.setScalar(OUT.lite ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .12; scene.add(sun, sun.target, hemi); cam.add(torch, torch.target); torch.position.set(.4, -.5, 0); torch.target.position.set(0, 0, -5);
 const SKY = 'uniform vec3 uSun,uSunC,uSkyA,uSkyB;uniform float uNight,uT;' + NOISE + 'vec3 sky(vec3 d,bool cl){float h=max(d.y,0.);vec3 c=mix(uSkyB,uSkyA,pow(h,.42));float s=max(dot(d,uSun),0.);c+=uSunC*(pow(s,900.)*8.+pow(s,24.)*.16+pow(s,5.)*.07);if(cl&&d.y>.015){vec2 p=d.xz/(d.y+.12)*1.1+uT*.002;float n=n3(vec3(p*1.6,1.))*.55+n3(vec3(p*3.7,4.))*.28+n3(vec3(p*8.,9.))*.17;float m=smoothstep(.5,.82,n)*smoothstep(.015,.2,d.y);c=mix(c,uSkyB*1.08+uSunC*.09,m*.62);}if(uNight>.5&&d.y>0.){vec3 q=floor(d*520.);c+=step(.9986,h3(q))*.55*smoothstep(0.,.25,d.y);}return c;}';
 const sky = new T.Mesh(new T.SphereGeometry(12000, 32, 20), new T.ShaderMaterial({ uniforms: U, side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: SKY + 'varying vec3 v;void main(){gl_FragColor=vec4(sky(normalize(v),true),1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}' })); sky.renderOrder = -2; scene.add(sky);
 const sea = new T.Mesh(new T.CircleGeometry(11000, 64), new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 v;void main(){vec4 w=modelMatrix*vec4(position,1.);v=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: OUT.sea(SKY, 'if(uIn>.5||(p.y>31.5&&p.y<=126.&&abs(p.x)<4.6+(p.y-31.5)*.12)||(p.y>10.8&&p.y<=31.5&&abs(p.x)<1.5+(p.y-10.8)*.155)||(p.y>289.&&p.y<357.&&abs(p.x)<(p.y<333.?6.6:5.))||(p.y>333.&&p.y<370.&&abs(p.x)<12.)||(p.y>126.&&p.y<273.&&abs(p.x)<16.))discard;') })); sea.rotation.x = -Math.PI / 2; sea.position.y = .02; scene.add(sea);
@@ -1643,13 +1704,13 @@ let ti = 0; const setTime = i => { ti = i % 3; const t = TIMES[ti], e = t.el * M
 let shadowAt = null; const shadows = () => { const r = fly ? 215 : 80, p = fly ? new T.Vector3(0, 25, 191) : new T.Vector3(P.x, P.y, P.z), k = r + ',' + Math.round(p.x / 14) + ',' + Math.round(p.z / 14) + ',' + Math.round(p.y / 14); if (k === shadowAt) return; shadowAt = k; sun.shadow.normalBias = fly ? .45 : .14; sun.target.position.copy(p); sun.position.copy(p).addScaledVector(U.uSun.value, 300); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 20; c.far = 600; c.updateProjectionMatrix(); ren.shadowMap.needsUpdate = true; };
 
 /* ---------- player ---------- */
-const P = { z: 38, x: -7, y: 17, vy: 0, yaw: Math.PI, pitch: 0, eye: 0, e: 5.45, bob: 0 }, keys = {}; let fly = false, climb = null, started = false;
+const P = { z: 38, x: -7, y: 17, vy: 0, yaw: Math.PI, pitch: 0, eye: 0, e: 5.45, bob: 0 }, keys = {}; let fly = false, climb = null, started = false; const mv = { f: 0, r: 0, run: false }, touch = () => document.body.classList.contains('touch');
 const LY = { P: D.YPH, C: D.YCIC, 1: null, 0: null, H: 19.5, 3: D.Y03 };
 const go = (z, x, l, yaw) => { fly = false; P.z = z; P.x = x; P.y = l === '0' ? D.h0(x, z) : l === '1' ? D.h1(x, z) : LY[l] || l; P.vy = 0; P.eye = P.y; P.e = W.eye(z, x, P.y); if (yaw !== undefined) P.yaw = yaw * Math.PI / 180; P.pitch = 0; climb = null; };
 const tele = i => { const t = D.tele[i]; if (t) go(t[1], t[2], t[3], t[4]); };
 const move = (dz, dx) => { const n = Math.max(1, Math.ceil(Math.hypot(dz, dx) / .25)); for (let i = 0; i < n; i++) { const c = W.collide(P.z + dz / n, P.x + dx / n, P.y); if (Math.hypot(c[0] - P.z, c[1] - P.x) > 1.5) continue; P.z = c[0]; P.x = c[1]; const g = W.ground(P.z, P.x, P.y); if (g > P.y) P.y = g; else if (P.vy <= 0 && P.y - g < .9) P.y = g; } };
 function step(dt) {
-  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), r = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); if (keys.ArrowLeft) P.yaw += 1.8 * dt; if (keys.ArrowRight) P.yaw -= 1.8 * dt; const run = keys.ShiftLeft || keys.ShiftRight, s = Math.sin(P.yaw), c = Math.cos(P.yaw), L = Math.hypot(f, r) || 1;
+  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + mv.f, r = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + mv.r; if (keys.ArrowLeft) P.yaw += 1.8 * dt; if (keys.ArrowRight) P.yaw -= 1.8 * dt; const run = keys.ShiftLeft || keys.ShiftRight || mv.run, s = Math.sin(P.yaw), c = Math.cos(P.yaw), L = Math.max(1, Math.hypot(f, r));
   if (fly) { const v = (run ? 130 : 45) * dt / L, cp = Math.cos(P.pitch); P.x += (-s * cp * f + c * r) * v; P.z += (-c * cp * f - s * r) * v; P.y += Math.sin(P.pitch) * f * v + ((keys.Space ? 1 : 0) - (keys.KeyQ ? 1 : 0)) * 30 * dt; P.y = Math.max(-3.5, Math.min(600, P.y)); P.eye = P.y; return; }
   if (climb) { const a = climb.a, b = climb.b; climb.t += dt / (climb.via ? 1 + Math.abs(b[2] - a[2]) / 6 : 1.6); const t = Math.min(1, climb.t); if (climb.via) { const c = climb.via, k = Math.max(0, Math.min(1, (t - .18) / .64)), p = t < .18 ? t / .18 : t > .82 ? (1 - t) / .18 : 1, o = t < .5 ? a : b; P.y = a[2] + (b[2] - a[2]) * k; P.z = o[0] + (c[0] - o[0]) * p; P.x = o[1] + (c[1] - o[1]) * p; P.eye = P.y; if (t >= 1) { P.z = b[0]; P.x = b[1]; P.y = b[2]; P.vy = 0; climb = null; } return; } const k = Math.max(0, Math.min(1, (t - .1) / .7)), q = b[2] > a[2] ? Math.max(0, (t - .75) / .25) : Math.min(1, t / .25); P.y = a[2] + (b[2] - a[2]) * k; P.z = a[0] + (b[0] - a[0]) * q; P.x = a[1] + (b[1] - a[1]) * q; P.eye = P.y; if (t >= 1) { P.vy = 0; climb = null; } return; }
   if (f || r) { const v = (P.e < 4 ? 3.4 : run ? 13 : 6.2) * dt / L; const x0 = P.x, z0 = P.z; move((-c * f - s * r) * v, (-s * f + c * r) * v); P.bob += Math.hypot(P.x - x0, P.z - z0); }
@@ -1665,21 +1726,22 @@ const NAME = { bunk3: '三層吊鋪', bunk2: '雙層床', bunk1: '床鋪', locke
 const GUESS = new Set(['acplant', 'acpump', 'airhandler', 'mgset', 'foamcans', 'crates', 'guessrack', 'trick', 'steerpump', 'compressor', 'jppump', 'projrack', 'powrack', 'mounttrunk', 'projhoist', 'powhoist', 'pointer', 'trainer', 'dash', 'feedpump', 'oilpump', 'blower']), HALF = { switchboard: 0, locooler: 0, stanchion: 0, ramgear: '舵柱位置依圖・舵機外形推測', storerack: '位置依圖・內容物推測' };
 const aim = () => { if (fly) return null; const cp = Math.cos(P.pitch), dz = -Math.cos(P.yaw) * cp, dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), ey = P.eye + P.e - .05; for (let t = .5; t < 11; t += .2) { const z = P.z + dz * t, x = P.x + dx * t, y = ey + dy * t; for (const b of W.boxes) { if (Math.abs(z - b.z) > 20 || y < b.y0 || y > b.y1) continue; const qz = z - b.z, qx = x - b.x; if (Math.abs(qz * b.c + qx * b.s) < b.hz && Math.abs(-qz * b.s + qx * b.c) < b.hx) return b.tag; } for (const w of W.segs) if (w.y0 < y && w.y1 > y && !(w.door && w.door.open) && Math.abs(w.a[0] - z) < 40) { const ex = w.b[0]-w.a[0], ey2 = w.b[1]-w.a[1], q = Math.max(0, Math.min(1, ((z-w.a[0]) * ex + (x-w.a[1]) * ey2) / (ex*ex + ey2*ey2 || 1))); if (w.y1 - w.y0 > 5 && Math.hypot(z - w.a[0] - ex * q, x - w.a[1] - ey2 * q) < .12) return null; } } return null; };
 const DN = { 0: '主甲板', 1: '01 甲板', 2: '02 甲板', 3: '03 甲板', A: '01 甲板', H: '01 甲板', R: '機庫頂', U: '機艙上層', L: '機艙底層', P: '第一平台', Q: '第一平台', S: '第二平台', T: '第三平台', V: '第二平台', X: '第一平台', K: '第一平台', Z: '艙底', Y: '第二平台', N: '艉部底層', G: '主甲板', J: '主甲板' }; let toastT = 0; const toast = s => { $('#toast').textContent = s; $('#toast').style.opacity = 1; toastT = 2.4; };
-const hud = () => { const w = W.where(P.z, P.x, P.y), r = w.room; $('#rn').textContent = fly ? '空拍視角' : r ? r[0] : '　'; $('#re').textContent = fly ? 'WASD 移動・Space 上升・Q 下降・O 回到步行' : (r ? r[1] : ''); const f = D.frameAt(P.z); $('#rm').textContent = fly ? '' : DN[w.lvl] + '・肋位 ' + Math.max(0, Math.round(f)) + (r && r[2] ? '・' + r[2] : ''); const n = near(), a = aim(); $('#hint').textContent = n ? n.t : ''; $('#hint').style.opacity = n ? 1 : 0; $('#aim').innerHTML = a ? NAME[a] + '<i class="' + (GUESS.has(a) ? 'g' : 'p') + '">' + (GUESS.has(a) ? '位置與外形皆推測' : a in HALF ? HALF[a] || '前後位置依圖・左右與外形推測' : '位置依圖・外形推測') + '</i>' : ''; map(w); };
+const hud = () => { const w = W.where(P.z, P.x, P.y), r = w.room; $('#rn').textContent = fly ? '空拍視角' : r ? r[0] : '　'; $('#re').textContent = fly ? touch() ? '左側搖桿移動・右側滑動轉向' : 'WASD 移動・Space 上升・Q 下降・O 回到步行' : (r ? r[1] : ''); const f = D.frameAt(P.z); $('#rm').textContent = fly ? '' : DN[w.lvl] + '・肋位 ' + Math.max(0, Math.round(f)) + (r && r[2] ? '・' + r[2] : ''); const n = near(), a = aim(); $('#hint').textContent = n ? n.t : ''; $('#hint').style.opacity = n ? 1 : 0; { const b = $('#act'), s = n ? n.t.slice(2) : ''; if (b.textContent !== s) b.textContent = s; b.hidden = !n; document.body.classList.toggle('fly', fly); } $('#aim').innerHTML = a ? NAME[a] + '<i class="' + (GUESS.has(a) ? 'g' : 'p') + '">' + (GUESS.has(a) ? '位置與外形皆推測' : a in HALF ? HALF[a] || '前後位置依圖・左右與外形推測' : '位置依圖・外形推測') + '</i>' : ''; map(w); };
 /* map */
 const mc = $('#map'), mx = mc.getContext('2d'), layers = {}; let mapOn = 1; const MS = 3;
 const layerM = l => { const c = document.createElement('canvas'); c.width = 400 * MS; c.height = 46 * MS; const x = c.getContext('2d'), p = (z, q) => [(395 - z) * MS, (23 + q) * MS], path = A => { x.beginPath(); A.forEach((a, i) => i ? x.lineTo(...p(...a)) : x.moveTo(...p(...a))); }, U1 = l === 'U'; path([...D.deckB, ...D.deckB.slice().reverse().map(a => [a[0], -a[1]])]); x.fillStyle = '#14303d'; x.fill(); x.strokeStyle = '#7fb0c2'; x.lineWidth = 1.2; x.stroke(); for (const m of D.mach) { const h = z => U1 ? D.hb(z, 2) - .4 : W.tankX(m, z), z = [0, .33, .66, 1].map(t => m.z0 + (m.z1 - m.z0) * t); path([...z.map(q => [q, -h(q)]), ...z.reverse().map(q => [q, h(q)]), [m.z0, -h(m.z0)]]); x.fillStyle = '#3a6a80'; x.fill(); x.strokeStyle = '#e6f1f4'; x.lineWidth = 1.6; x.stroke(); const y = U1 ? m.up + 1 : m.lo + 1.5; for (const o of D.machinery) if (o[1] > m.z0 && o[1] < m.z1 && o[5] < y + 1 && o[6] > y) { x.fillStyle = o[0] === 'boiler' ? '#b98a5a' : '#6f9fb4'; const a = p(o[1] + o[3] / 2, o[2] - o[4] / 2); x.fillRect(a[0], a[1], o[3] * MS, o[4] * MS); } x.fillStyle = '#ffc24a'; for (const t of D.hatches) if (D.mach[t[2]] === m) { const a = p(t[0] + .9, t[1] - .9); x.fillRect(a[0], a[1], 1.8 * MS, 1.8 * MS); } } if (U1) for (const w of W.walls) if (w.l === 'M') { path([w.a, w.b]); x.stroke(); } return layers[l] = c; };
 const layer = l => { if (l === 'U' || l === 'L') return layers[l] || layerM(l); if (layers[l]) return layers[l]; const c = document.createElement('canvas'); c.width = 400 * MS; c.height = 46 * MS; const x = c.getContext('2d'), p = (z, q) => [(395 - z) * MS, (23 + q) * MS], path = (A, cl) => { x.beginPath(); A.forEach((a, i) => i ? x.lineTo(...p(...a)) : x.moveTo(...p(...a))); cl && x.closePath(); }; const hull = D.deckB.map(a => [a[0], a[1]]), full = [...hull, ...hull.slice().reverse().map(a => [a[0], -a[1]])]; path(full, 1); x.fillStyle = '#1d3a4a'; x.fill(); x.strokeStyle = '#7fb0c2'; x.lineWidth = 1.5; x.stroke(); const base = { 0: full, 1: D.deck1, A: D.deck1, H: D.deck1, 2: D.deck2, 3: D.deck3, R: D.hangar, ...D.plat, ...D.house }[l]; path(base, 1); x.fillStyle = '#2a5165'; x.fill(); x.stroke(); const ls = { 1: ['1', 'A', 'H'], A: ['1', 'A', 'H'], H: ['1', 'A', 'H'] }[l] || [l]; for (const k of ls) if (W.outline[k]) { path(W.outline[k], 1); x.fillStyle = '#3a6a80'; x.fill(); x.fillStyle = '#5d8ea3'; for (const f of D.furn[k] || []) { x.save(); x.translate(...p(f[1], f[2])); x.rotate(-(f[6] || 0) * Math.PI / 180); x.fillRect(-f[3] / 2 * MS, -f[4] / 2 * MS, f[3] * MS, f[4] * MS); x.restore(); } x.strokeStyle = '#e6f1f4'; x.lineWidth = 1.6; for (const w of W.walls) if (w.l === k) { path([w.a, w.b]); x.stroke(); } x.strokeStyle = '#3a6a80'; x.lineWidth = 3; for (const d of W.doors) if (d.l === k) { const u = d.ux; path([[d.c[0] - u[0] * d.wd / 2, d.c[1] - u[1] * d.wd / 2], [d.c[0] + u[0] * d.wd / 2, d.c[1] + u[1] * d.wd / 2]]); x.stroke(); } } return layers[l] = c; };
 const map = w => { mc.style.display = mapOn && !fly ? 'block' : 'none'; if (!mapOn || fly) return; const c = layer(w.lvl), z = (395 - P.z) * MS, y = (23 + P.x) * MS, Wd = mc.width, Hd = mc.height, s = 2.2; mx.fillStyle = '#0d2029'; mx.fillRect(0, 0, Wd, Hd); mx.save(); mx.translate(Wd / 2, Hd / 2); mx.scale(s, s); mx.translate(-z, -y); mx.drawImage(c, 0, 0); mx.restore(); mx.save(); mx.translate(Wd / 2, Hd / 2); mx.rotate(Math.PI / 2 - P.yaw); mx.fillStyle = '#ffc24a'; mx.beginPath(); mx.moveTo(0, -13); mx.lineTo(9, 10); mx.lineTo(0, 5); mx.lineTo(-9, 10); mx.fill(); mx.restore(); mx.fillStyle = '#cfe2e8'; mx.font = '20px sans-serif'; mx.fillText('艏 →', Wd - 62, 24); };
 /* ---------- input ---------- */
-let mi = 0, bi = 0, gi = 0, ki = 0, ji = 0, q = 1; const Q = [[.7, '低'], [1, '中'], [2, '高']]; const size = () => { ren.setPixelRatio(Math.min(devicePixelRatio, 2) * (Q[q][0] > 1 ? 1 : Q[q][0] * (devicePixelRatio > 1 ? .8 : 1))); ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
-const lock = () => { const r = $('#gl').requestPointerLock && $('#gl').requestPointerLock(); r && r.catch && r.catch(() => {}); };
+let mi = 0, bi = 0, gi = 0, ki = 0, ji = 0, q = 1; const Q = [[.7, '低'], [1, '中'], [2, '高']]; let auto = 1; const size = () => { if (OUT.lite) ren.setPixelRatio(Math.min(devicePixelRatio, 2) * .58 * [.7, 1, 1.5][q] * auto); else ren.setPixelRatio(Math.min(devicePixelRatio, 2) * (Q[q][0] > 1 ? 1 : Q[q][0] * (devicePixelRatio > 1 ? .8 : 1))); ren.setSize(innerWidth, innerHeight, false); const a = cam.aspect = innerWidth / innerHeight; cam.fov = !touch() ? 72 : a < 1 ? Math.min(88, Math.atan(.49 / a) * 360 / Math.PI) : a > 1.7 ? 62 : 72; cam.updateProjectionMatrix(); };
+const lock = () => { if (touch()) return; const r = $('#gl').requestPointerLock && $('#gl').requestPointerLock(); r && r.catch && r.catch(() => {}); };
 const intro = () => { fly = true; Object.assign(P, { x: 175, y: 42, z: -75, yaw: 2.62, pitch: -.05 }); };
 const start = () => { started = true; go(30, -6, '0', 180); document.body.classList.add('on'); lock(); };
 addEventListener('resize', size); $('#go').addEventListener('click', start); $('#gl').addEventListener('click', () => started && lock());
 let drag = null; const turn = (dx, dy, k) => { P.yaw -= dx * k; P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - dy * k)); };
 addEventListener('mousemove', e => { if (document.pointerLockElement) turn(e.movementX, e.movementY, .0021); else if (drag) { turn(e.clientX - drag[0], e.clientY - drag[1], .004); drag = [e.clientX, e.clientY]; } }); $('#gl').addEventListener('mousedown', e => { if (!document.pointerLockElement) drag = [e.clientX, e.clientY]; }); addEventListener('mouseup', () => drag = null); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!started) { if (e.code === 'Enter' && e.target.id !== 'go') start(); return; } if (e.repeat) return; keys[e.code] = 1; const c = e.code; if (c === 'KeyE') use(); if (c === 'KeyF') { U.uTorch.value = U.uTorch.value ? 0 : 1; torch.intensity = U.uTorch.value * 5; } if (c === 'KeyT') { setTime(ti + 1); toast(TIMES[ti].n); } if (c === 'KeyM') mapOn = !mapOn; if (c === 'KeyC') { U.uSrc.value = U.uSrc.value ? 0 : 1; document.body.classList.toggle('src', !!U.uSrc.value); } if (c === 'KeyH') document.body.classList.toggle('help'); if (c === 'KeyL') { U.uLamp.value = U.uLamp.value ? 0 : 1; toast(U.uLamp.value ? '艙內燈開' : '艙內燈關'); } if (c === 'KeyG') { q = (q + 1) % 3; size(); toast('畫質：' + Q[q][1]); } if (c === 'KeyO') { if (fly) { go(30, -6, '0', 180); } else { fly = true; P.x = 210; P.y = 70; P.z = -40; P.yaw = 2.35; P.pitch = -.16; } } if (/^Digit[1-9]$/.test(c)) tele(+c[5] - 1); if (c === 'KeyN') { const t = D.teleG[gi++ % D.teleG.length]; go(t[1], t[2], t[3], t[4]); toast(t[0]); } if (c === 'KeyK') { const t = D.teleC[ki++ % D.teleC.length]; go(t[1], t[2], t[3], t[4]); toast(t[0]); } if (c === 'KeyJ') { const t = D.teleD[ji++ % D.teleD.length]; go(t[1], t[2], t[3], t[4]); toast(t[0]); } if (c === 'KeyB') { const t = D.teleB[bi++ % D.teleB.length]; go(t[1], t[2], W.floor(t[3], t[1], t[2]), t[4]); toast(t[0]); } if (c === 'Digit0') { const t = D.teleM[mi++ % 4]; go(t[1], t[2], t[3], t[4]); } });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!started) { if (e.code === 'Enter' && e.target.id !== 'go') start(); return; } if (e.repeat) return; keys[e.code] = 1; cmd(e.code); });
+const cmd = c => { if (c === 'KeyE') use(); if (c === 'KeyF') { U.uTorch.value = U.uTorch.value ? 0 : 1; torch.intensity = U.uTorch.value * 5; } if (c === 'KeyT') { setTime(ti + 1); toast(TIMES[ti].n); } if (c === 'KeyM') mapOn = !mapOn; if (c === 'KeyC') { U.uSrc.value = U.uSrc.value ? 0 : 1; document.body.classList.toggle('src', !!U.uSrc.value); } if (c === 'KeyH') document.body.classList.toggle('help'); if (c === 'KeyL') { U.uLamp.value = U.uLamp.value ? 0 : 1; toast(U.uLamp.value ? '艙內燈開' : '艙內燈關'); } if (c === 'KeyG') { q = (q + 1) % 3; auto = 1; size(); toast('畫質：' + Q[q][1]); } if (c === 'KeyO') { if (fly) { go(30, -6, '0', 180); } else { fly = true; P.x = 210; P.y = 70; P.z = -40; P.yaw = 2.35; P.pitch = -.16; } } if (/^Digit[1-9]$/.test(c)) tele(+c[5] - 1); if (c === 'KeyN') { const t = D.teleG[gi++ % D.teleG.length]; go(t[1], t[2], t[3], t[4]); toast(t[0]); } if (c === 'KeyK') { const t = D.teleC[ki++ % D.teleC.length]; go(t[1], t[2], t[3], t[4]); toast(t[0]); } if (c === 'KeyJ') { const t = D.teleD[ji++ % D.teleD.length]; go(t[1], t[2], t[3], t[4]); toast(t[0]); } if (c === 'KeyB') { const t = D.teleB[bi++ % D.teleB.length]; go(t[1], t[2], W.floor(t[3], t[1], t[2]), t[4]); toast(t[0]); } if (c === 'Digit0') { const t = D.teleM[mi++ % 4]; go(t[1], t[2], t[3], t[4]); } };
 addEventListener('keyup', e => keys[e.code] = 0);
 $('#tele').innerHTML = D.tele.map((t, i) => '<li><b>' + (i + 1) + '</b>' + t[0] + '</li>').join('') + '<li><b>0</b>鍋爐艙、輪機艙（再按換下一間）</li><li><b>B</b>住艙、水兵餐廳（再按換下一間）</li><li><b>N</b>砲塔、彈藥庫（再按換下一間）</li><li><b>K</b>舵機艙、庫房（再按換下一間）</li><li><b>J</b>發電機室、錨鏈艙等小艙間（再按換下一間）</li>';
 /* ---------- loop ---------- */
@@ -1689,9 +1751,15 @@ let last = 0, hudT = 0; const frame = dt => {
   if (flag) { const a = flag.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const x = flagP[i * 3]; a.array[i * 3 + 2] = Math.sin(x * 1.1 - U.uT.value * 5) * .09 * x; a.array[i * 3 + 1] = flagP[i * 3 + 1] - x * .05; } a.needsUpdate = true; }
   const below = !fly && (!!W.machAt(P.z, P.x, P.y + 1) || 'STVZYN'.includes(W.where(P.z, P.x, P.y).lvl) || P.y < -4); lowM.visible = !fly && P.y < 19; U.uIn.value = below ? 1 : 0; for (const s of mach) { const v = !fly && P.y < 17 && P.z > s.m.z0 - 30 && P.z < s.m.z1 + 30; s.o.forEach(o => o.visible = v); }
   shadows(); ren.render(scene, cam); if (toastT > 0 && (toastT -= dt) <= 0) $('#toast').style.opacity = 0; if ((hudT -= dt) <= 0) { hudT = .12; hud(); } };
-size(); setTime(0); const t0 = performance.now(); build(); OUT.bake(ren, scene, [sky, sea, flag, ...radars, lowM]); intro(); $('#go').disabled = false; $('#go').textContent = '登艦';
-const loop = t => { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; frame(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-window.ship = { P, scene, cam, sky, sea, keys, go, tele, step, frame, use, near, aim, setTime, ren, U, buildMs: performance.now() - t0, fly: (x, y, z, yaw, pitch) => { fly = true; Object.assign(P, { x, y, z, yaw: yaw * Math.PI / 180, pitch: pitch * Math.PI / 180 }); }, where: () => W.where(P.z, P.x, P.y) };
+/* phones differ a lot in speed: lower the resolution when frames are slow, raise it again only if there is plenty to spare */
+let at = 0, an = 0, low = false; const adapt = ms => { if (!OUT.lite || !started || ms > 400 || document.hidden) return; at += ms; if (++an < 45) return; const m = at / an; at = an = 0; if (m > 38 && auto > .5) { auto *= .84; low = true; size(); } else if (m < 18.5 && auto < 1.35 && !low) { auto *= 1.12; size(); } };
+/* built a moment later, so that the title page is on screen first */
+const boot = () => { size(); setTime(0); const t0 = performance.now(); build(); OUT.bake(ren, scene, [sky, sea, flag, ...radars, lowM]); intro(); $('#go').disabled = false; $('#go').textContent = '登艦';
+const loop = t => { adapt(t - last); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; frame(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+window.TouchUI({ P, go, keys, mv, turn, cmd, use, toast, size });
+window.ship = { P, scene, cam, sky, sea, keys, go, tele, step, frame, use, near, aim, setTime, ren, U, buildMs: performance.now() - t0, fly: (x, y, z, yaw, pitch) => { fly = true; Object.assign(P, { x, y, z, yaw: yaw * Math.PI / 180, pitch: pitch * Math.PI / 180 }); }, where: () => W.where(P.z, P.x, P.y) }; };
+$('#gl').addEventListener('webglcontextlost', () => { $('#toast').textContent = '畫面中斷了，請重新整理頁面'; $('#toast').style.opacity = 1; });
+setTimeout(boot, 60);
 })();
 
 </script>

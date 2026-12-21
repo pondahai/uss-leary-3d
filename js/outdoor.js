@@ -1,6 +1,8 @@
 /* Open-air rendering: paint and weathering shader, sky occlusion from a height map of the ship, wave slopes, sky light. */
 (function () {
 const T = THREE, W = window.W, D = W.D, B = window.B, OUT = window.OUT = {};
+/* phones and tablets get a lighter version of the shaders */
+OUT.lite = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && /Android|iPhone|iPad|Mobile/.test(navigator.userAgent); const LT = OUT.lite;
 /* the ship seen from above: x -24..24, z -8..396, 4 texels per foot */
 const HW = 192, HL = 1616, blank = (w, h) => { const t = new T.DataTexture(new Uint16Array(w * h).fill(T.DataUtils.toHalfFloat(-20)), w, h, T.RedFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
 /* tiling sea: slopes and height from about 90 waves whose lengths divide the tile */
@@ -9,12 +11,12 @@ const waves = () => { const N = 256, h = new Float32Array(N * N), sx = new Float
   const mx = a => a.reduce((p, v) => Math.max(p, Math.abs(v)), 0), H = mx(h), S = Math.max(mx(sx), mx(sy)), d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { d[i*4] = 127.5 + 127.5 * sx[i] / S; d[i*4+1] = 127.5 + 127.5 * sy[i] / S; d[i*4+2] = 127.5 + 127.5 * h[i] / H; d[i*4+3] = 255; }
   const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
 OUT.uniforms = { uHm: { value: blank(4, 4) }, uWl: { value: blank(4, 1) }, uWv: { value: waves() }, uShA: { value: new T.Color() }, uShS: { value: new T.Color() } };
-OUT.HM = 'uniform sampler2D uHm;float Hs(vec2 p){return texture2D(uHm,vec2((p.x+24.)/48.,(p.y+8.)/404.)).r;}';
+OUT.HM = 'uniform highp sampler2D uHm;float Hs(vec2 p){return texture2D(uHm,vec2((p.x+24.)/48.,(p.y+8.)/404.)).r;}';
 /* render the heights once, drop anything thinner than about a foot (rails, wires, poles), upload */
-OUT.bake = (ren, scene, hide) => { const rt = new T.WebGLRenderTarget(HW, HL, { type: T.FloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter }), cam = new T.OrthographicCamera(-500, 500, 500, -500, 1, 2000); cam.position.set(0, 600, 190); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 190); cam.updateMatrixWorld();
-  const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); const cc = ren.getClearColor(new T.Color()).clone(), ca = ren.getClearAlpha(); ren.setClearColor(0, 0); scene.overrideMaterial = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying float y;void main(){vec4 w=modelMatrix*vec4(position,1.);y=w.y;gl_Position=vec4(w.x/24.,(w.z+8.)/202.-1.,1.-(w.y+30.)/46.,1.);}', fragmentShader: 'varying float y;void main(){gl_FragColor=vec4(y,0.,0.,1.);}' });
-  ren.setRenderTarget(rt); ren.clear(); ren.render(scene, cam); const px = new Float32Array(HW * HL * 4); ren.readRenderTargetPixels(rt, 0, 0, HW, HL, px); ren.setRenderTarget(null); scene.overrideMaterial = null; ren.setClearColor(cc, ca); hide.forEach((o, i) => o.visible = vis[i]); rt.dispose();
-  let a = new Float32Array(HW * HL); for (let i = 0; i < a.length; i++) a[i] = px[i*4+3] > .5 ? px[i*4] : -20;
+OUT.bake = (ren, scene, hide) => { const rt = new T.WebGLRenderTarget(HW, HL, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }), cam = new T.OrthographicCamera(-500, 500, 500, -500, 1, 2000); cam.position.set(0, 600, 190); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 190); cam.updateMatrixWorld();
+  const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); const cc = ren.getClearColor(new T.Color()).clone(), ca = ren.getClearAlpha(); ren.setClearColor(0, 0); scene.overrideMaterial = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying float y;void main(){vec4 w=modelMatrix*vec4(position,1.);y=w.y;gl_Position=vec4(w.x/24.,(w.z+8.)/202.-1.,1.-(w.y+30.)/46.,1.);}', fragmentShader: 'varying float y;void main(){float q=clamp((y+30.)/256.,0.,.999)*255.;gl_FragColor=vec4(floor(q)/255.,fract(q),0.,1.);}' });
+  ren.setRenderTarget(rt); ren.clear(); ren.render(scene, cam); const px = new Uint8Array(HW * HL * 4); ren.readRenderTargetPixels(rt, 0, 0, HW, HL, px); ren.setRenderTarget(null); scene.overrideMaterial = null; ren.setClearColor(cc, ca); hide.forEach((o, i) => o.visible = vis[i]); rt.dispose();
+  let a = new Float32Array(HW * HL); for (let i = 0; i < a.length; i++) a[i] = px[i*4+3] > 127 ? (px[i*4] + px[i*4+1] / 255) / 255 * 256 - 30 : -20;
   const pass = (f, dx, dy, r) => { const o = new Float32Array(a.length); for (let y = 0; y < HL; y++) for (let x = 0; x < HW; x++) { let v = a[y * HW + x]; for (let k = -r; k <= r; k++) { const X = x + dx * k, Y = y + dy * k; if (X >= 0 && Y >= 0 && X < HW && Y < HL) v = f(v, a[Y * HW + X]); } o[y * HW + x] = v; } a = o; }; for (const f of [Math.min, Math.max]) { pass(f, 1, 0, 2); pass(f, 0, 1, 2); }
   const t = new T.DataTexture(Uint16Array.from(a, v => T.DataUtils.toHalfFloat(v)), HW, HL, T.RedFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; OUT.uniforms.uHm.value = t; OUT.height = a;
   /* half breadth at the waterline, for foam */
@@ -24,7 +26,7 @@ OUT.bake = (ren, scene, hide) => { const rt = new T.WebGLRenderTarget(HW, HL, { 
 const LIB = OUT.HM + `uniform vec3 uShS;
 float bnd(float v){return smoothstep(0.,1.,v);}
 float ln(float u,float p,float w){float d=abs(fract(u/p+.5)-.5)*p,f=max(fwidth(u),1e-4);return (1.-smoothstep(w,w+f*1.5,d))*min(1.,w*3./f);}
-float skyAo(vec3 p,vec3 n){vec3 q=p+n*.4;float fl=abs(n.y),s=0.,w=0.;for(int i=0;i<8;i++){float a=float(i)*.7854+.39;vec2 d=vec2(cos(a),sin(a));float k=fl+max(0.,dot(n.xz,d))*(1.-fl)+.001;float t=max(max((Hs(q.xz+d*1.1)-q.y-.25)/1.1,(Hs(q.xz+d*2.8)-q.y)/2.8),(Hs(q.xz+d*6.5)-q.y)/6.5);t=clamp(t,0.,4.);s+=k*(1.-t/sqrt(1.+t*t));w+=k;}float o=s/w;o*=mix(1.,.8,smoothstep(1.,3.5,Hs(q.xz)-q.y));o*=1.-.45*max(0.,-n.y);return mix(.42,1.,o);}
+float skyAo(vec3 p,vec3 n){vec3 q=p+n*.4;float fl=abs(n.y),s=0.,w=0.;for(int i=0;i<${LT ? 4 : 8};i++){float a=float(i)*${LT ? 1.5708 : .7854}+.39;vec2 d=vec2(cos(a),sin(a));float k=fl+max(0.,dot(n.xz,d))*(1.-fl)+.001;float t=max(max((Hs(q.xz+d*1.1)-q.y-.25)/1.1,(Hs(q.xz+d*2.8)-q.y)/2.8),(Hs(q.xz+d*6.5)-q.y)/6.5);t=clamp(t,0.,4.);s+=k*(1.-t/sqrt(1.+t*t));w+=k;}float o=s/w;o*=mix(1.,.8,smoothstep(1.,3.5,Hs(q.xz)-q.y));o*=1.-.45*max(0.,-n.y);return mix(.42,1.,o);}
 `;
 OUT.patch = (m, hull, U, NOISE) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, { uSrc: U.uSrc, uHm: U.uHm, uShS: U.uShS });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float src;' + (hull ? 'attribute float dt;varying float vD;' : '') + 'varying float vS;varying vec3 vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=src;' + (hull ? 'vD=dt;' : '') + 'vWp=(modelMatrix*vec4(position,1.)).xyz;vWn=mat3(modelMatrix)*normal;');
@@ -67,7 +69,7 @@ if(fin==2&&vWn.y>.7&&dk<22.){vec3 q=vWp*22.;vec2 gr=vec2(n3(q+vec3(.8,0.,0.)),n3
   m.customProgramCacheKey = () => hull ? 'h7' : 'e7'; return m; };
 
 /* ---- sea ---- */
-OUT.sea = (SKY, cut) => SKY + OUT.HM + `varying vec3 v;uniform float uIn;uniform sampler2D uWv,uWl;uniform vec3 uShA,uShS;
+OUT.sea = (SKY, cut) => SKY + OUT.HM + `varying vec3 v;uniform float uIn;uniform highp sampler2D uWv,uWl;uniform vec3 uShA,uShS;
 vec3 wv(vec2 p,float s,vec2 d){return texture2D(uWv,p/s+d*uT/s).xyz*2.-1.;}
 void main(){vec2 p=v.xz;${cut}
 vec3 e=v-cameraPosition;float r=length(e);vec3 d=e/r;
@@ -84,9 +86,9 @@ vec3 rf=sky(R,false);float sh=0.,hit=0.;
 if(abs(p.x)<200.&&p.y>-160.&&p.y<550.){
  /* the ship mirrored in the water, and her shadow on it: both marched through the height map */
  float hx=length(R.xz);vec2 m=R.xz/max(hx,1e-3);float up=R.y/max(hx,1e-3),t=abs(p.x)>22.?(abs(p.x)-22.)/max(-m.x*sign(p.x),1e-3):.6;
- if(t<420.){float s=1.5;for(int i=0;i<17;i++){vec2 q=p+m*t;float hq=Hs(q);if(t*up<hq&&hq>1.){hit=1.;float y=t*up;vec3 k=y<1.1?vec3(.02):vec3(.262,.318,.346);rf=k*(uShA+uShS*max(0.,-m.x*sign(uSun.x)*0.+sign(uSun.x)*sign(p.x)));break;}t+=s;s*=1.14;}}
+ if(t<420.){float s=1.5;for(int i=0;i<${LT ? 10 : 17};i++){vec2 q=p+m*t;float hq=Hs(q);if(t*up<hq&&hq>1.){hit=1.;float y=t*up;vec3 k=y<1.1?vec3(.02):vec3(.262,.318,.346);rf=k*(uShA+uShS*max(0.,-m.x*sign(uSun.x)*0.+sign(uSun.x)*sign(p.x)));break;}t+=s;s*=${LT ? 1.3 : 1.14};}}
  float hs=length(uSun.xz);vec2 ms=uSun.xz/hs;float us=uSun.y/hs,ts=abs(p.x)>22.?(abs(p.x)-22.)/max(-ms.x*sign(p.x),1e-3):.6;
- if(ts*us<60.)for(int i=0;i<11;i++){if(ts*us+.5<Hs(p+ms*ts))sh+=.5;ts+=4.;}
+ if(ts*us<60.)for(int i=0;i<${LT ? 6 : 11};i++){if(ts*us+.5<Hs(p+ms*ts))sh+=.5;ts+=${LT ? '7.' : '4.'};}
  sh=min(sh,1.);}
 vec3 c=mix((deep+sc)*(1.-.45*sh),rf,F);
 /* glitter */
