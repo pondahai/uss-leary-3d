@@ -1,7 +1,7 @@
 /* Living spaces below the main deck: hull sides, ladder openings and guard rails. Outline and heights: 1968 plans. Frame depth, colours, rails: assumed. */
 (function () {
 const W = window.W, D = W.D, B = window.B, { V, col, box, tube, post, G } = B, lerp = (a, b, t) => a + (b - a) * t;
-const half = (l, z, y) => D.hb(l === 'Q' ? Math.min(z, 371.2) : z, y) - .28;
+const half = (l, z, y) => D.hb(l === 'Q' ? Math.min(z, 371.2) : z, y) - .28 - .25 * Math.max(0, Math.min(1, (11 - z) / 3));   // the hull mesh runs a little narrower right forward
 /* overhead outline: the hull flares, so the deck above is wider than the floor */
 B.ceilPoly = l => { const P = D.plat[l], n = P.length / 2, a = [], b = []; for (let i = 0; i < n; i++) { const z = P[i][0], h = half(l, z, W.ceil(l, z)) + .2; a.push([z, -h]); b.unshift([z, h]); } return [...a, ...b]; };
 B.berthing = g => {
