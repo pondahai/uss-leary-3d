@@ -50,6 +50,8 @@
 - `js/main.js`：畫面與操作
 - `index.html`：開發用的頁面；改完執行 `node tools/bundle.js` 會重新打包成 `leary.html`
 - `tools/walktest.js`：檢查每一間是否真的走得到（`node tools/walktest.js`）
+- `tools/leakscan.js`：在瀏覽器裡檢查有沒有能透過牆看到別間的地方
+- `docs/DEVLOG.md`：開發筆記，包括座標約定、檢查流程、版本紀錄和踩過的坑
 
 ## 機艙（第二版新增）
 前後鍋爐艙、前後輪機艙，加上 8 間鼓風機室，從主甲板的 8 個艙口爬直梯下去。每個艙有上層格柵和底層兩層。
