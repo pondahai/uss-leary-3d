@@ -1,4 +1,4 @@
-# 走進驅逐艦 USS Leary (DD-879)：第七版
+# 走進驅逐艦 USS Leary (DD-879)：第九版
 
 **[線上玩：pondahai.github.io/uss-leary-3d](https://pondahai.github.io/uss-leary-3d/)**
 
@@ -14,6 +14,7 @@
 <tr><td width="50%"><img src="docs/images/forecastle.jpg" alt="艏甲板與前砲塔" width="100%"><br>艏甲板與前砲塔</td><td width="50%"><img src="docs/images/bridge.jpg" alt="駕駛台" width="100%"><br>駕駛台</td></tr>
 <tr><td width="50%"><img src="docs/images/cic.jpg" alt="戰情室" width="100%"><br>戰情室</td><td width="50%"><img src="docs/images/engine-room.jpg" alt="後輪機艙" width="100%"><br>後輪機艙</td></tr>
 <tr><td width="50%"><img src="docs/images/berthing.jpg" alt="水兵住艙" width="100%"><br>水兵住艙</td><td width="50%"><img src="docs/images/mess.jpg" alt="水兵餐廳" width="100%"><br>水兵餐廳</td></tr>
+<tr><td width="50%"><img src="docs/images/asroc.jpg" alt="ASROC 反潛火箭發射器" width="100%"><br>ASROC 反潛火箭發射器</td><td width="50%"><img src="docs/images/director.jpg" alt="Mk 37 射控塔與主桅雷達" width="100%"><br>Mk 37 射控塔與主桅雷達</td></tr>
 <tr><td width="50%"><img src="docs/images/magazine.jpg" alt="前段彈頭庫" width="100%"><br>前段彈頭庫</td><td width="50%"><img src="docs/images/hangar.jpg" alt="機庫與 DASH 無人直升機" width="100%"><br>機庫與 DASH 無人直升機</td></tr>
 </table>
 
@@ -140,6 +141,20 @@
 - 靠近門或直梯時會出現黃色按鈕，點了開門或爬梯。
 - 「‹ 導覽 ›」依序帶到 16 個重點艙間；右上角選單可以直接到任何一個地點，也有空拍、時間、燈光與畫質設定。
 - 直向、橫向都能用。手機會用較輕的海面與光影計算，畫面太慢時自動降低解析度。
+
+## 武器與雷達細節（第九版新增）
+依圖：
+- ASROC 發射器：外框高度改成圖上的約 5.8 呎（舊版太高約 2 呎），耳軸位置依側視圖。
+- Mk 32 三聯裝魚雷管：兩端的圓頂蓋、中間的固定架與階梯式底座。
+- 五吋砲塔：頂部後方的光學指揮站與瞄準器。
+- Mk 37 射控塔：頂上的桁架底座與 Mk 25 雷達碟形天線，高度依側視圖。
+- 主桅頂的風向風速計（圖上標 118 呎 6 吋，以龍骨為基準）。
+
+推測（依同型艦的一般構造，圖上沒有畫細節）：
+- ASROC 八個發射管分成左右兩組、各 2×2，中間是耳軸架；發射管前後的蓋板。
+- 砲管口的帆布防爆套、砲口環、砲塔頂的瞄準罩、通風帽、頂部艙蓋。
+- 射控塔外形改成圓角方形，頂上兩個潛望鏡罩與艙口。
+- 對空搜索雷達天線的外框、背架與饋源；平面搜索雷達的橫向饋源。
 
 ## 還沒做
 燃油櫃、水櫃、空艙與隔離艙。這些是密閉的液艙或空艙，只做了部分人孔蓋。前後煙道間在圖上也是封閉的，不能進入。

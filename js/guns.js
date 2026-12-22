@@ -46,11 +46,15 @@ B.guns = () => {
     /* platform, underside and roller-path ring */
     const FL = D.house[m.l], poly = FL.map(p => p); B.fill(g, poly, [], 1, () => y0 + .02, 1, (z, x) => (Math.floor(z) + Math.floor(x)) & 1 ? '#525c5d' : '#4c5657'); B.fill(e, poly, [], 6, () => y0 - .5, -1, '#6d777d'); const dk = D.h0(0, m.zc); post(e, m.zc, 0, dk - .1, 6, y0 - .5 - dk + .1, '#4a5358', 32); post(e, m.zc, 0, dk - .1, 6.4, .45, '#59636a', 32);
     /* roof fittings, rungs */
-    bx(e, -8, 0, 9.1, 1.5, 2, .9, HZ); bx(e, -7.22, 0, 9.35, .06, 1.5, .4, DK); for (let i = 0; i < 9; i++) bx(e, -4.9, -H - .15, i + .2, 1.1, .1, .08, '#59636a');
+    bx(e, -8, 0, 9.1, 1.5, 2, .9, HZ); bx(e, -7.22, 0, 9.35, .06, 1.5, .4, DK);
+    /* optical control station sight (profile), sight hoods over pointer and trainer, ventilators and roof hatches (assumed) */
+    cy(e, -8, 0, 10, .16, .5, DK, 8); bx(e, -8.1, 0, 10.5, .7, .34, .34, DK); for (const s of [-1, 1]) t(e, -8.75, s * 1, 10, -7.25, s * 1, 10, .05, '#a9b0b2', 4);
+    e.src = 1; for (const s of [-1, 1]) { const f = 2.1, h = top(f); bx(e, f, s * 6.1, h - .25, 1.7, 1.3, 1.15, HZ); bx(e, f + .87, s * 6.1, h + .3, .06, 1, .4, DK); bx(e, f, s * 6.1, h + .9, 1.9, 1.5, .1, '#79838a'); cy(e, -1.5, s * 3.6, top(-1.5) - .05, .4, .55, HZ, 12); cy(e, -1.5, s * 3.6, top(-1.5) + .5, .6, .2, '#79838a', 12, .3); bx(e, -6.5, s * 4.2, 9.1, 2, 2, .14, '#7d878d'); bx(e, -6.5, s * 4.2, 9.24, .5, .12, .12, DK); } e.src = 0; for (let i = 0; i < 9; i++) bx(e, -4.9, -H - .15, i + .2, 1.1, .1, .08, '#59636a');
     for (const s of [-1, 1]) { bx(e, 3.3, s * (H + .1), 5, 1, .3, .8, '#6b757b'); }
     /* guns */
     for (const s of [-1, 1]) { const w = s * M.gun, a = M.axis;
-      t(e, 4.3, w, a, 6.4, w, a, .62, '#59636a', 14); t(e, 6.4, w, a, 14.9, w, a, .42, '#646e74', 14, .28); t(e, 14.9, w, a, 14.95, w, a, .21, DK, 12); bx(e, 5.1, w, a - .8, .6, 1.5, 1.6, '#5d666b');
+      t(e, 4.3, w, a, 6.4, w, a, .62, '#59636a', 14); t(e, 6.4, w, a, 14.9, w, a, .42, '#646e74', 14, .28); t(e, 14.9, w, a, 14.95, w, a, .21, DK, 12); t(e, 14.45, w, a, 14.9, w, a, .31, '#646e74', 14, .32);
+      /* canvas blast bag over the gun port (assumed) */ e.src = 1; for (let i = 0; i < 6; i++) t(e, 4.22 + i * .2, w, a, 4.42 + i * .2, w, a, i % 2 ? .8 : .92, '#b3b4a6', 14, i % 2 ? .92 : .8); e.src = 0; bx(e, 5.1, w, a - .8, .6, 1.5, 1.6, '#5d666b');
       /* slide, housing, breech block and rammer */
       bx(g, 3.3, w, a - .75, 4.6, 1.3, 1.5, GN); t(g, 5.4, w, a, 1, w, a, .5, ST, 12); bx(g, .5, w, a - .8, 1.7, 1.5, 1.7, '#8c9794'); bx(g, -.4, w, a - .45, .12, 1, 1, ST); t(g, -.35, w, a, -.5, w, a, .24, DK, 12); bx(g, .4, w - s * .85, a - .3, 1, .22, .9, BR);
       bx(g, -1, w, a - .75, 1.3, .8, .12, ST); for (const q of [-1, 1]) bx(g, -1, w + q * .42, a - .65, 1.3, .06, .28, ST); t(g, 5, w, a + 1.1, .2, w, a + 1.1, .24, '#6f7c79', 10); t(g, 4.6, w, a + 1.55, 1, w, a + 1.55, .16, '#6f7c79', 8);
