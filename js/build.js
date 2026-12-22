@@ -93,7 +93,13 @@ B.interior = lvls => {
     g.light = (p, n) => litAt(l, p[2], p[0], p[1], n);
     fill(g, D.plat[l] && !D.straight[l] ? B.ceilPoly(l) : P, holesC, 1.75, (z, x) => W.ceil(l, z, x), -1, (z, x) => col(styleOf(W.roomIn(l, z, x))[3]));
   }
-  /* walls */
+  /* walls. Each face is carried past its end point until it meets a face of the wall it joins, so corners close without a slit */
+  const offs = w => w.ext ? [0, -.22] : [.08, -.08], reach = (w, end, o) => { const u = [(w.b[0] - w.a[0]) / w.L, (w.b[1] - w.a[1]) / w.L], E = end ? w.b : w.a, d = end ? u : [-u[0], -u[1]], P = [E[0] + w.n[0] * o, E[1] + w.n[1] * o]; let tee = null, cor = 0;
+    for (const v of W.walls) { if (v === w || v.l !== w.l || v.em) continue; const vu = [(v.b[0] - v.a[0]) / v.L, (v.b[1] - v.a[1]) / v.L], q = (E[0] - v.a[0]) * vu[0] + (E[1] - v.a[1]) * vu[1], qc = Math.max(0, Math.min(v.L, q)); if (Math.hypot(v.a[0] + vu[0] * qc - E[0], v.a[1] + vu[1] * qc - E[1]) > .35) continue;
+      const den = d[0] * vu[1] - d[1] * vu[0]; if (Math.abs(den) < .2) continue; const ss = offs(v).map(ov => ((v.a[0] + v.n[0] * ov - P[0]) * vu[1] - (v.a[1] + v.n[1] * ov - P[1]) * vu[0]) / den);
+      if (q > .35 && q < v.L - .35) { /* ends against the side of v: stop at its near face, or not at all if already inside it */ const c = ss[0] > 0 && ss[1] > 0 ? Math.min(...ss) : 0; tee = Math.max(tee || 0, c > .6 ? 0 : c); }
+      else { /* corner: run on to the far face, which mitres with v's own extension */ const c = Math.max(...ss); if (c > 0 && c <= .6) cor = Math.max(cor, c); } }
+    return tee !== null ? tee : cor; };
   for (const w of walls) {
     const l = w.l, at = t => [w.a[0] + (w.b[0]-w.a[0]) * t / w.L, w.a[1] + (w.b[1]-w.a[1]) * t / w.L], n3 = V(w.n[0], w.n[1], 0), m3 = n3.map(v => -v);
     const lo = t => { const p = at(t); return W.base(l, p[0], p[1]) - .12; }, hi = t => { const z = at(t)[0]; return w.ext ? (l === '0' ? D.h1(0, z) : l === '1' ? D.Y02 : l === '2' ? (z < 115.6 ? D.YPHT : D.Y03) : l === 'A' ? 28 : D.YHR) - .02 : W.ceil(l, z, at(t)[1]); };
@@ -108,10 +114,13 @@ B.interior = lvls => {
       for (const o of w.open) if (tm > o.t0 && tm < o.t1) { const s = sp.pop(); if (o.y0 > Math.max(s[0], s[1])) sp.push([s[0], s[1], o.y0, o.y0]); if (o.y1 < Math.min(s[2], s[3])) sp.push([o.y1, o.y1, s[2], s[3]]); if (!sp.length) sp.push([0, 0, 0, 0]); }
       for (const s of sp) { if (s[2] - s[0] < .02) continue;
         for (const [side, o] of [[1, out], [-1, inn]]) {
-          const A = off(ta, o), Bb = off(tb, o), nn = side > 0 ? n3 : m3;
+          const ka = ta < .001 ? reach(w, 0, o) : 0, kb = tb > w.L - .001 ? reach(w, 1, o) : 0, A = off(ta - ka, o), Bb = off(tb + kb, o), nn = side > 0 ? n3 : m3;
           if (w.ext && side > 0 || B.outdoor(w)) { e.quad(V(...A, s[0]), V(...Bb, s[1]), V(...Bb, s[3]), V(...A, s[2]), nn, C.haze); continue; }
           const pr = off(tm, side * .6), k = col(styleOf(W.roomAt(lv(pr[0]), pr[0], pr[1]))[1]), ny = Math.max(1, Math.ceil((s[2] - s[0]) / 2)); for (let j = 0; j < ny; j++) { const f0 = j / ny, f1 = (j + 1) / ny; g.quad(V(...A, s[0] + (s[2]-s[0]) * f0), V(...Bb, s[1] + (s[3]-s[1]) * f0), V(...Bb, s[1] + (s[3]-s[1]) * f1), V(...A, s[0] + (s[2]-s[0]) * f1), nn, k); }
-        } }
+        }
+        /* end caps, so the gap between the two faces never shows at a free end */
+        if (!w.ext && !B.outdoor(w)) for (const [end, t, h0, h1] of [[0, 0, s[0], s[2]], [1, w.L, s[1], s[3]]]) { if (end ? tb < w.L - .001 : ta > .001) continue; const u = [(w.b[0] - w.a[0]) / w.L * (end ? 1 : -1), (w.b[1] - w.a[1]) / w.L * (end ? 1 : -1)], P1 = off(t, out), P2 = off(t, inn), pe = at(t), k = col(styleOf(W.roomAt(lv(pe[0]), pe[0] + u[0] * .4, pe[1] + u[1] * .4))[1]); g.quad(V(...P1, h0), V(...P2, h0), V(...P2, h1), V(...P1, h1), V(u[0], u[1], 0), k); }
+      }
     }
     /* frames round openings */
     for (const o of w.open) {
