@@ -102,7 +102,7 @@ B.interior = lvls => {
     return tee !== null ? tee : cor; };
   for (const w of walls) {
     const l = w.l, at = t => [w.a[0] + (w.b[0]-w.a[0]) * t / w.L, w.a[1] + (w.b[1]-w.a[1]) * t / w.L], n3 = V(w.n[0], w.n[1], 0), m3 = n3.map(v => -v);
-    const lo = t => { const p = at(t); return W.base(l, p[0], p[1]) - .12; }, hi = t => { const z = at(t)[0]; return w.ext ? (l === '0' ? D.h1(0, z) : l === '1' ? D.Y02 : l === '2' ? (z < 115.6 ? D.YPHT : D.Y03) : l === 'A' ? 28 : D.YHR) - .02 : W.ceil(l, z, at(t)[1]); };
+    const lo = t => { const p = at(t); return W.base(l, p[0], p[1]) - .12; }, hi = t => { const z = at(t)[0]; return w.ext ? (l === '0' ? D.h1(0, z) : l === '1' ? D.Y02 : l === '2' ? (z < 115.6 ? D.YPHT : D.Y03) : l === 'A' ? 28 : D.YHR) - .02 : W.ceil(l, z, at(t)[1]) + .04; };   // a little above the overhead: it is cambered, the wall top is straight
     const cuts = new Set([0, w.L]); w.open.forEach(o => { cuts.add(o.t0); cuts.add(o.t1); }); if (l === '2' && (w.a[0] - 115.6) * (w.b[0] - 115.6) < 0) cuts.add((115.6 - w.a[0]) / (w.b[0] - w.a[0]) * w.L);
     const c0 = [...cuts].sort((a, b) => a - b), ts = [0]; for (let i = 1; i < c0.length; i++) { const s = c0[i] - c0[i-1]; if (s < .02) continue; const n = Math.ceil(s / 1.9); for (let j = 1; j <= n; j++) ts.push(c0[i-1] + s * j / n); }
     const inn = w.ext ? -.22 : -.08, out = w.ext ? 0 : .08, off = (t, o) => { const p = at(t); return [p[0] + w.n[0] * o, p[1] + w.n[1] * o]; };
