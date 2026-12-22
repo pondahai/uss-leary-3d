@@ -8,6 +8,17 @@ W.pip = pip;
 { const c = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2; c.push([126.1 + 4.6 * Math.cos(a), 4.55 * Math.sin(a)]); } D.walls[2].push(c); D.trunk = c; }
 const inHole = (H, z, x) => H.some(h => z > h[0][0] && z < h[1][0] && x > h[0][1] && x < h[2][1]);
 
+/* ---------------- tanks ---------------- */
+const TK = D.tanks; TK.forEach((t, i) => { t.i = i; t.room = [t.zh, t.en, t.no]; t.z0 = Math.min(...t.R.map(r => r[0])); t.z1 = Math.max(...t.R.map(r => r[1])); t.R = t.R.map(r => ({ z0: r[0], z1: r[1], a: r[2], b: r[3], l: r[4], bot: r[5] === null ? -99 : r[5], t })); });
+W.deckY = (t, l, z, x) => l === 'M1' ? D.TANK : l === 'M2' ? D.mach[t.m].lo : l === '0' ? D.h0(x, z) : D.lvl[l](z);
+const tTop = W.tTop = (r, z, x = 0) => W.deckY(r.t, r.l, z, x) - (r.l === '0' ? .45 : .22), tFloor = W.tFloor = (r, z, x) => Math.max(r.bot, D.hullY(z, x) + .12);
+/* sides of a tank at height y */
+const tSide = W.tSide = (r, z, y) => [r.a === 'h' ? -D.hb(z, y) : r.a, r.b === 'h' ? D.hb(z, y) : r.b];
+/* how far out you can walk before the shell gets too steep */
+const tLim = W.tLim = (r, z) => { const m = r.a === 'h' && r.b === 'h' || r.a < 0 && r.b > 0 ? 0 : r.a === 'h' || r.b <= 0 ? -r.b : r.a, base = tFloor(r, z, m), h = tTop(r, z) - base, X = D.hb(z, base + Math.min(3, h * .42)); return [r.a === 'h' ? -X : Math.max(r.a, -X), r.b === 'h' ? X : Math.min(r.b, X)]; };
+/* middle of the hole in a swash bulkhead */
+W.tGap = (r, z) => { const L = tLim(r, z); return (L[0] + L[1]) / 2; };
+W.tankAt = (z, x, y) => { if (y > 8.5) return null; for (const t of TK) { if (z < t.z0 || z > t.z1) continue; for (const r of t.R) { if (z < r.z0 || z > r.z1) continue; const S = tSide(r, z, Math.max(y, -13) + 1.2); if (x < S[0] || x > S[1]) continue; const f = tFloor(r, z, x), c = tTop(r, z, x); if (y > f - 1 && y < c - Math.min(1.2, (c - f) * .5)) return r; } } return null; };
 const MT = { G: D.mount[0], J: D.mount[1] };
 W.floor = (l, z, x) => MT[l] ? MT[l].y : D.lvl[l] ? D.lvl[l](z) : l === 'P' ? D.yP(z) : l === 'S' ? D.yS(z) : l === 'Q' ? D.yQ(z) : l === 'M' ? D.TANK : l === '0' ? D.h0(x, z) : l === '2' ? (pip(D.ph2, z, x) ? D.YPH : D.YCIC) : D.h1(x, z);
 W.ceil = (l, z, x) => MT[l] ? MT[l].y + 9 : l === 'T' ? D.yS(z) - .42 : l === 'V' || l === 'Y' ? .93 : l === 'N' ? .15 : l === 'Z' ? D.yT(z) - .35 : l === 'K' || l === 'X' ? D.h0(x === undefined ? D.b(z) : x, z) - .42 : l === 'P' || l === 'Q' ? D.h0(x === undefined ? D.b(z) : x, z) - .42 : l === 'S' ? D.yP(z) - .42 : l === 'M' ? D.h0(0, z) - .95 : (l === '0' ? D.h1(0, z) : l === '1' ? D.Y02 : l === '2' ? (z < 115.6 ? D.YPHT : D.Y03) : l === 'A' ? 28 : D.YHR) - .42;
@@ -26,6 +37,7 @@ W.roomAt = (l, z, x) => {
 };
 W.roomIn = (l, z, x) => { if (D.plat[l]) { const h = D.hb(z, W.floor(l, z, 0)) - .5; x = Math.max(-h, Math.min(h, x)); } return W.roomAt(l, z, x); };
 W.where = (z, x, y) => {
+  { const r = W.tankAt(z, x, y); if (r) return { lvl: 'W', inside: true, tank: r, room: r.t.room }; }
   { const m = W.machAt(z, x, y); if (m) { const b = y > .6 && W.roomAt('M', z, x); return { lvl: y > (m.lo + m.up) / 2 ? 'U' : 'L', inside: true, mach: m, room: b || [m.zh, m.en, m.no] }; } }
   for (const l of ['G', 'J']) if (y > MT[l].y - .5 && y < MT[l].y + 7 && pip(D.house[l], z, x)) return { lvl: l, inside: true, room: D.rooms[l][0] };
   if (y < D.h0(0, z) - 2.4) for (const l in D.lvl) { const P = D.plat[l], n = P.length; if (z < P[0][0] || z > P[(n >> 1) - 1][0] || y < D.lvl[l](z) - 2.4 || D.core[l] && Math.abs(x) < D.core[l](z)) continue; return { lvl: l, inside: true, room: W.roomAt(l, z, x) }; }
@@ -91,6 +103,13 @@ for (const m of D.mach) { const X = z => D.hb(z, m.up + 3) - .5, st = []; for (l
   for (const z of [m.z0 + .15, m.z1 - .15]) seg([z, -20], [z, 20], m.lo - 1, D.h0(0, z) - 1);
   for (const s of [-1, 1]) for (let i = 1; i < st.length; i++) { const a = st[i-1], b = st[i]; seg([a, s * X(a)], [b, s * X(b)], m.up - .5, 9); seg([a, s * tankX(m, a)], [b, s * tankX(m, b)], m.lo - 1, m.up - .6); } }
 for (const s of D.shafts) seg([s[1][0], s[0]], [s[2][0], s[0]], s[2][1] - .6, s[1][1] + .6);
+/* tanks: bulkheads, shell, swash bulkheads with a crawl hole, shafts */
+for (const t of TK) for (const r of t.R) { const y0 = Math.max(-13, r.bot) - .5, tp = z => tTop(r, z) - .1, mid = (r.z0 + r.z1) / 2, y1 = Math.max(tp(r.z0), tp(r.z1)), n = Math.ceil((r.z1 - r.z0) / 2.5);
+  const cut = (z, holes) => { const L = tLim(r, z); let x = L[0]; for (const h of holes.sort((p, q) => p[0] - q[0])) { if (h[0] > x + .05) seg([z, x], [z, h[0]], y0, y1); x = Math.max(x, h[1]); } if (x < L[1] - .05) seg([z, x], [z, L[1]], y0, y1); };
+  for (const [z, k] of [[r.z0, 'z1'], [r.z1, 'z0']]) cut(z, t.R.filter(q => q !== r && Math.abs(q[k] - z) < .05).map(q => tLim(q, z)));
+  for (const z of t.sw) if (z > r.z0 && z < r.z1) { const c = W.tGap(r, z); cut(z, [[c - 1.15, c + 1.15]]); }
+  for (const e of [0, 1]) { const v = e ? r.b : r.a; if (v !== 'h' && t.R.some(q => q !== r && (e ? q.a : q.b) === v && q.z0 < mid && q.z1 > mid)) continue; for (let i = 0; i < n; i++) { const a = r.z0 + (r.z1 - r.z0) * i / n, b = r.z0 + (r.z1 - r.z0) * (i + 1) / n; seg([a, tLim(r, a)[e]], [b, tLim(r, b)[e]], y0, y1); } }
+  for (const s of [-1, 1]) if (r.z0 > 273 && r.z1 < 312 && tSide(r, mid, -5)[0] < s * 8.7 && tSide(r, mid, -5)[1] > s * 8.7) seg([r.z0, s * 8.7], [r.z1, s * 8.7], D.tankShaft(r.z1) - .4, D.tankShaft(r.z0) + .4); }
 /* guard rails beside the ladder openings */
 W.guard = []; { const G = (l, z0, z1, x) => { const a = [z0, x], b = [z1, x], y = W.floor(l, z0, x); W.guard.push([l, a, b]); seg(a, b, y - .3, y + 3.4); }, E = (l, z, x0, x1) => { const a = [z, x0], b = [z, x1], y = W.floor(l, z, x0); W.guard.push([l, a, b]); seg(a, b, y + 1, y + 3.4); }; for (const [l, H] of [['0', D.hole0], ['P', D.holeP]]) H.forEach((h, i) => { G(l, h[0][0], h[1][0], h[0][1]); G(l, h[0][0], h[1][0], h[2][1]); if (l === '0' && [2, 3, 4, 5].includes(i) || l === 'P' && i) { const top = l === 'P' || i === 3 || i === 5 ? h[0][0] : h[1][0]; E(l, top, h[0][1], h[2][1]); } }); }
 /* boxes: z,x,length,width,y0,y1,rot */
@@ -128,6 +147,7 @@ for (const h of D.maghatch) W.vl.push({ bot: [...h.dn, W.floor(h.d, ...h.dn)], t
 const LAD = D.ladders.map(l => { const [zb, zt, x0, x1, a, b] = l; const xm = (x0 + x1) / 2; if (D.plat[a]) return { zb, zt, x0, x1, l: a, yb: W.floor(a, zb, xm), yt: b === '0' ? D.h0(xm, zt) : W.floor(b, zt, xm) }; const yb = a === '0' ? D.h0(xm, zb) : D.h1(xm, zb), yt = b === '1' ? D.h1(xm, zt) : b === 'P' ? D.YPH : D.Y02; return { zb, zt, x0, x1, yb, yt }; });
 W.lad = LAD;
 W.ground = (z, x, y) => {
+  { const r = W.tankAt(z, x, y); if (r) return tFloor(r, z, x); }
   const lim = y + 1.6; let g = -99; const c = h => { if (h <= lim && h > g) g = h; };
   if (y < 9 && z > 126 && z < 273.1) { const ax = Math.abs(x); for (const m of D.mach) if (z >= m.z0 && z <= m.z1 && ax < D.hb(z, 3)) { c(m.lo); if (!m.edge || ax < m.edge) c(m.up); else c(D.TANK); if (m.edge && D.blowers.some(b => z > b[0] && z < b[1] && x * b[3] > b[2])) c(D.TANK); } }
   if (z > -4.4 && z < 385.9 && Math.abs(x) < D.b(z) && !inHole(D.hole0, z, x)) c(D.h0(x, z));
@@ -151,11 +171,11 @@ W.R = .62;
 /* the foot of a hatch ladder, as drawn */
 W.ladFoot = h => { if (h.inc) return [h.z - h.inc * (h.rz + .5), h.x]; const s = h.v[1] === '+' ? 1 : -1; return h.v[0] === 'z' ? [h.z + s * (h.rz - .28), h.x] : [h.z, h.x + s * (h.rx - .28)]; };
 /* ladders within reach. core: at the spot where you step on or off; otherwise anywhere beside the ladder, with no wall between */
-W.ladders = (z, x, y) => { let up = null, dn = null; const beside = (v, l, r) => { const c = v.at || v.via; return c && Math.hypot(z - c[0], x - c[1]) < r && W.clear(l, z, x, c[0], c[1]); }; const lv = W.where(z, x, y).lvl, l = lv === 'U' || lv === 'L' ? 'M' : lv; const pick = (o, v, d, core) => !o || core > o.core || core === o.core && d < o.d ? { v, d, core } : o;
-  for (const v of W.vl) { const db = Math.hypot(z - v.bot[0], x - v.bot[1]), dt = Math.hypot(z - v.top[0], x - v.top[1]); if (Math.abs(y - v.bot[2]) < 2 && (db < 2.4 || beside(v, l, 3.4))) up = pick(up, v, db, db < 2.4 ? 1 : 0); if (Math.abs(y - v.top[2]) < 1.5 && (dt < 2 || beside(v, l, 3))) dn = pick(dn, v, dt, dt < 2 ? 1 : 0); }
+W.ladders = (z, x, y) => { let up = null, dn = null; const beside = (v, l, r) => { const c = v.at || v.via; return c && Math.hypot(z - c[0], x - c[1]) < r && W.clear(l, z, x, c[0], c[1]); }; const wh = W.where(z, x, y), lv = wh.lvl, tk = wh.tank && wh.tank.t, l = lv === 'U' || lv === 'L' ? 'M' : lv; const pick = (o, v, d, core) => !o || core > o.core || core === o.core && d < o.d ? { v, d, core } : o;
+  for (const v of W.vl) { if (tk ? v.tk !== tk : v.tk && Math.abs(y - v.top[2]) > 1.5) continue; const db = Math.hypot(z - v.bot[0], x - v.bot[1]), dt = Math.hypot(z - v.top[0], x - v.top[1]); if ((!v.tk || tk) && Math.abs(y - v.bot[2]) < (tk ? 4 : 2) && (db < 2.4 || beside(v, l, 3.4))) up = pick(up, v, db, db < 2.4 ? 1 : 0); if (!tk && Math.abs(y - v.top[2]) < 1.5 && (dt < 2 || beside(v, l, 3))) dn = pick(dn, v, dt, dt < 2 ? 1 : 0); }
   if (up && dn && up.core !== dn.core) up.core ? dn = null : up = null; return { up, dn }; };
 W.collide = (z, x, y, R = W.R) => {
-  const lo = y + 1.2, hi = y + (y < -9.6 || (y < -2 && z > 357.1) ? 2.6 : y < -2 && z > 332.6 ? 3.8 : y < -2 ? 4.8 : 5.2);
+  const tk = W.tankAt(z, x, y), tc = tk ? tTop(tk, z, x) : 0, lo = tk ? y + Math.min(1.2, (tc - y) * .4) : y + 1.2, hi = tk ? Math.min(y + 5.2, tc - .15) : y + (y < -9.6 || (y < -2 && z > 357.1) ? 2.6 : y < -2 && z > 332.6 ? 3.8 : y < -2 ? 4.8 : 5.2);
   for (let it = 0; it < 4; it++) {
     let moved = false; const c = B.get(key(Math.floor(z / CS), Math.floor(x / CS))); if (!c) break;
     for (const s of c.s) { if (s.y1 < lo || s.y0 > hi || (s.door && s.door.open)) continue; const dz = s.b[0]-s.a[0], dx = s.b[1]-s.a[1], t = Math.max(0, Math.min(1, ((z-s.a[0]) * dz + (x-s.a[1]) * dx) / (dz*dz + dx*dx || 1))), pz = z - s.a[0] - dz * t, px = x - s.a[1] - dx * t, d = Math.hypot(pz, px); if (d < R && d > 1e-6) { const k = (R - d) / d; z += pz * k; x += px * k; moved = true; } }
@@ -165,9 +185,9 @@ W.collide = (z, x, y, R = W.R) => {
   return [z, x];
 };
 /* how high your eyes are: you stoop where the overhead is low */
-W.eye = (z, x, y) => { const w = W.where(z, x, y); return D.lvl[w.lvl] ? Math.max(2, Math.min(5.45, W.ceil(w.lvl, z, x) - Math.max(y, W.floor(w.lvl, z, x)) - .6)) : 5.45; };
+W.eye = (z, x, y) => { const w = W.where(z, x, y); if (w.tank) return Math.max(1.1, Math.min(5.45, tTop(w.tank, z, x) - Math.max(y, tFloor(w.tank, z, x)) - .5)); return D.lvl[w.lvl] ? Math.max(2, Math.min(5.45, W.ceil(w.lvl, z, x) - Math.max(y, W.floor(w.lvl, z, x)) - .6)) : 5.45; };
 /* clear line between two points on a level (for baked lamp light) */
-const LS = {}; for (const l of ['0','1','2','A','H','M','P','S','Q','T','V','X','K','Z','Y','N','G','J']) LS[l] = [];
+const LS = { W: [] }; for (const l of ['0','1','2','A','H','M','P','S','Q','T','V','X','K','Z','Y','N','G','J']) LS[l] = [];
 for (const w of W.walls) { if (w.em || w.fr) continue; const at = t => [w.a[0] + (w.b[0]-w.a[0]) * t / w.L, w.a[1] + (w.b[1]-w.a[1]) * t / w.L]; let t = 0; for (const o of w.open.filter(o => !o.win && o.open).sort((p, q) => p.t0 - q.t0)) { if (o.t0 > t + .01) LS[w.l].push([at(t), at(o.t0)]); t = Math.max(t, o.t1); } if (t < w.L - .01) LS[w.l].push([at(t), w.b, w.hull]); }
 W.clear = (l, z0, x0, z1, x1) => { const lo = Math.min(z0, z1), hi = Math.max(z0, z1); for (const [a, b, hull] of LS[l]) { if (hull || (a[0] < lo && b[0] < lo) || (a[0] > hi && b[0] > hi)) continue; const d1 = (b[0]-a[0]) * (x0-a[1]) - (b[1]-a[1]) * (z0-a[0]), d2 = (b[0]-a[0]) * (x1-a[1]) - (b[1]-a[1]) * (z1-a[0]); if (d1 * d2 >= 0) continue; const d3 = (z1-z0) * (a[1]-x0) - (x1-x0) * (a[0]-z0), d4 = (z1-z0) * (b[1]-x0) - (x1-x0) * (b[0]-z0); if (d3 * d4 < 0) return false; } return true; };
 /* ---------------- ceiling lamps, spread evenly in every room (assumed positions) ---------------- */
@@ -185,5 +205,20 @@ D.mach.forEach((m, i) => { m.i = i; m.occ = boxes.filter(b => b.big && b.z > m.z
   const n = Math.round((m.z1 - m.z0) / 7.5); for (let a = 0; a < n; a++) for (const x of [-11, -3.4, 4.2, 11.8]) { const z = m.z0 + (a + .5) * (m.z1 - m.z0) / n + (x > 0 ? .9 : -.9); if (!D.hatches.some(h => Math.hypot(h[0] - z, h[1] - x) < 2)) add(z, x, D.h0(x, z) - 1.6); if (Math.abs(x) < tankX(m, z) - 1) add(z, x, m.up - .75); }
   if (m.edge) for (const z of [m.z0 + 1.4, m.z1 - 1.4]) for (const x of [-7, 5]) { add(z, x, D.h0(x, z) - 1.6); add(z, x, m.up - .75); }
   for (const b of D.blowers) if (b[0] > m.z0 && b[1] < m.z1) add((b[0] + b[1]) / 2, b[3] * (b[2] + 1.6), 8.6, b[4]); });
+/* manholes: put each one as near to its place on the drawing as the furniture above and the framing below allow */
+W.manholes = [];
+const spots = (R, st) => { const o = []; for (let a = -R; a <= R + .01; a += st) for (let c = -R; c <= R + .01; c += st) { const d = Math.hypot(a, c); if (d <= R + .01) o.push([a, c, d]); } return o.sort((p, q) => p[2] - q[2]); }, SP = { 0: [[0, 0, 0]], 5: spots(5, .25), 1.2: spots(1.2, .15), 2.2: spots(2.2, .15), 2.6: spots(2.6, .15) };
+for (const t of TK) for (const [mz, mx, l, side] of t.at) {
+  const lv = l[0] === 'M' ? 'M' : l, dy = (z, x) => W.deckY(t, l, z, x), ok = (z, x, y, R) => { const c = W.collide(z, x, y, R); return Math.hypot(c[0] - z, c[1] - x) < .02; };
+  const inside = (z, x) => t.R.find(r => { if (z < r.z0 + .6 || z > r.z1 - .6 || r.l !== l && !side) return false; const L = tLim(r, z); return x > L[0] + .55 && x < L[1] - .55; });
+  const near = (z, x, R, f) => { for (const [a, c] of SP[R]) if (f(z + a, x + c)) return [z + a, x + c]; return null; };
+  const up = (z, x) => { const y = dy(z, x); return Math.abs(W.ground(z, x, y + .3) - y) < .15 && ok(z, x, y + .02) && !W.tankAt(z, x, y); };
+  let best = null, bd = 99; const R = side ? 0 : 5; for (const [a, c, d] of SP[R]) { const z = mz + a, x = side ? mx + .75 : mx + c; if (!side && (!inside(z, x) || !ok(z, x, dy(z, x) + .02, .5) || W.manholes.some(h => Math.hypot(h.z - z, h.x - x) < 1.9) || D.maghatch.some(h => h.l === l && Math.abs(h.z - z) < h.rz + 1 && Math.abs(h.x - x) < h.rx + 1))) continue;
+    const top = side ? near(mz, mx - 1.3, 1.2, up) : near(z, x, 2.2, (p, q) => Math.hypot(p - z, q - x) > .95 && up(p, q) && W.clear(lv, p, q, z, x)); if (!top) continue; const y = dy(z, x), r = t.R.find(r => z > r.z0 && z < r.z1 && x > tSide(r, z, y - 2)[0] && x < tSide(r, z, y - 2)[1]); if (!r) continue;
+    const foot = gap => near(z, x, 2.6, (p, q) => { if (Math.hypot(p - z, q - x) < gap || gap && (p - z) * (z - top[0]) + (q - x) * (x - top[1]) > 0) return false; const f = tFloor(r, p, q), k = W.tankAt(p, q, f); return k && k.t === t && ok(p, q, f); }), bot = foot(side ? 0 : .7) || foot(0); if (bot) { bd = d; best = { z, x, y, l, side, t, r, top: [...top, dy(...top)], bot: [...bot, tFloor(r, ...bot)] }; break; } }
+  if (!best) { W.manholes.bad = (W.manholes.bad || []).concat(t.no + ' ' + mz + ',' + mx); continue; }
+  best.moved = bd; W.manholes.push(best); W.vl.push({ bot: best.bot, top: best.top, via: [best.z, best.x], m: 1, tk: t });
+}
+D.teleT = TK.map(t => { const h = W.manholes.find(h => h.t === t); if (!h) return null; const L = tLim(h.r, h.bot[0]), far = [[h.bot[0] - t.z0, 0], [t.z1 - h.bot[0], 180], [h.bot[1] - L[0], 90], [L[1] - h.bot[1], -90]].sort((a, b) => b[0] - a[0])[0]; return [t.zh + ' ' + t.no, ...h.bot, far[1]]; }).filter(Boolean);
 if (typeof module !== 'undefined') module.exports = W; else root.W = W;
 })(typeof window !== 'undefined' ? window : globalThis);

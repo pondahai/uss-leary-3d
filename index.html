@@ -90,10 +90,10 @@ a{color:#9fd3e6}small{color:var(--dim);font-size:13px;display:block;max-width:44
 <div id="tui"><div id="stick"><i></i></div><button id="act" hidden></button><div id="ud"><button id="down">下降</button><button id="up">上升</button></div><div id="tour"><button id="prev" aria-label="上一站">‹</button><span id="stop">導覽</span><button id="next" aria-label="下一站">›</button></div><button id="mbtn" aria-label="地點與設定" aria-expanded="false">☰</button></div>
 <div id="menu"></div>
 <div id="foot" class="hud">H 操作說明</div>
-<div id="keys"><dl><dt>WASD</dt><dd>走動，Shift 快跑，Space 跳</dd><dt>E</dt><dd>開關門、爬直梯與艙口</dd><dt>F / L</dt><dd>手電筒／艙內燈</dd><dt>T</dt><dd>白天、黃昏、夜晚</dd><dt>C</dt><dd>用顏色標出依圖與推測</dd><dt>M / G</dt><dd>平面圖／畫質</dd><dt>O</dt><dd>空拍視角</dd></dl><ul id="tele"></ul></div>
+<div id="keys"><dl><dt>WASD</dt><dd>走動，Shift 快跑，Space 跳</dd><dt>E</dt><dd>開關門、爬直梯與艙口</dd><dt>X</dt><dd>全艦的門一起打開／關上</dd><dt>F / L</dt><dd>手電筒／艙內燈</dd><dt>T</dt><dd>白天、黃昏、夜晚</dd><dt>C</dt><dd>用顏色標出依圖與推測</dd><dt>M / G</dt><dd>平面圖／畫質</dd><dt>O</dt><dd>空拍視角</dd></dl><ul id="tele"></ul></div>
 <div id="start"><div>
 <h1>走進驅逐艦 USS Leary</h1>
-<p>美國海軍基林級驅逐艦 DD-879。船體、甲板、艙間隔牆與家具位置，照 1968 年的艦艇總布置圖重建。目前可走外部甲板、主甲板艙間、01 甲板、駕駛台、戰情室、直升機庫，水兵與士官長住艙、水兵餐廳、兩座五吋砲塔與彈藥庫、舵機艙與各層庫房，以及最底下的兩間鍋爐艙與兩間輪機艙。</p>
+<p>美國海軍基林級驅逐艦 DD-879。船體、甲板、艙間隔牆與家具位置，照 1968 年的艦艇總布置圖重建。目前可走外部甲板、主甲板艙間、01 甲板、駕駛台、戰情室、直升機庫，水兵與士官長住艙、水兵餐廳、兩座五吋砲塔與彈藥庫、舵機艙與各層庫房，最底下的兩間鍋爐艙與兩間輪機艙，以及 43 個液艙、空艙與隔離艙。</p>
 <button id="go" disabled>建造中…</button>
 <dl class="tc"><dt>左側搖桿</dt><dd>走動，推到底再往外拉是快跑</dd><dt>右側滑動</dt><dd>轉頭</dd><dt>黃色按鈕</dt><dd>靠近門或直梯時出現，點了開門或爬梯</dd><dt>‹ 導覽 ›</dt><dd>一站一站看重點艙間</dd><dt>☰</dt><dd>所有地點與設定</dd></dl>
 <dl class="kb"><dt>WASD＋滑鼠</dt><dd>走動與轉頭，Shift 快跑</dd><dt>E</dt><dd>開關門、爬直梯</dd><dt>1–9、0</dt><dd>直接到駕駛台、戰情室等地點，0 到鍋爐艙，B 到住艙，N 到砲塔與彈藥庫，K 到舵機艙與庫房，J 到發電機室、錨鏈艙等小艙間</dd><dt>H</dt><dd>其他按鍵</dd></dl>
@@ -107,6 +107,7 @@ a{color:#9fd3e6}small{color:var(--dim);font-size:13px;display:block;max-width:44
 <script src="js/guns.js"></script>
 <script src="js/stores.js"></script>
 <script src="js/machinery.js"></script>
+<script src="js/tanks.js"></script>
 <script src="js/topside.js"></script>
 <script src="js/outdoor.js"></script>
 <script src="js/touch.js"></script>
