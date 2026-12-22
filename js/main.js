@@ -22,7 +22,7 @@ function build() {
   doorG = B.doors(matIn, matEx); doorG.forEach(g => scene.add(g));
   for (const r of E.rot) { const m = add(r.g.geo(), matEx); m.position.set(...r.at); m.userData.w = r.w; radars.push(m); }
   for (const s of [-1, 1]) { scene.add(B.hullText('879', 11, 27, 5.5, 13.5, s)); scene.add(B.hullText('879', 374, 381, 5.4, 7.7, s)); scene.add(B.draught(4.6, s, 7), B.draught(379.4, s, 7)); }
-  scene.add(B.heloPaint(), B.plates());
+  scene.add(B.heloPaint(), B.plates(), B.poster());
   const M = B.machinery(); add(M.g0.geo(), matIn, false); add(M.e.geo(), matEx); for (const s of M.spaces) mach.push({ m: s.m, o: [add(s.g.geo(), matM, false), add(s.gr.geo(), matGr, false)] });
   const lt = (z, x, y, c, r = .3) => { const o = new T.Mesh(new T.SphereGeometry(r, 10, 8), new T.MeshBasicMaterial({ color: c })); o.position.set(x, y, z); scene.add(o); }; lt(141.3, 0, 69.8, '#fff3d0'); lt(152.6, 0, 92.4, '#fff3d0'); lt(113, -17.8, 31.2, '#ff3b2f'); lt(113, 18.2, 31.2, '#39ff7a');
   const fl = document.createElement('canvas'); fl.width = 190; fl.height = 100; const f = fl.getContext('2d'); for (let i = 0; i < 13; i++) { f.fillStyle = i % 2 ? '#e8e8e4' : '#a3262f'; f.fillRect(0, i * 100 / 13, 190, 100 / 13 + 1); } f.fillStyle = '#26345f'; f.fillRect(0, 0, 76, 54); f.fillStyle = '#e8e8e4'; for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) { f.beginPath(); f.arc(6.3 + c * 12.6 + (r % 2 ? 6.3 : 0), 5.4 + r * 5.4, 1.9, 0, 7); f.fill(); }

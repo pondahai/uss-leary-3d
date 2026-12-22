@@ -211,6 +211,27 @@ function furniture(g, lvls) {
   g.light = null;
 }
 
+/* a film poster taped to the starboard bulkhead of the I.C. & plotting room (not on the drawing; original artwork, drawn here) */
+B.poster = () => { const c = document.createElement('canvas'); c.width = 640; c.height = 960; const x = c.getContext('2d'), W2 = 640, H2 = 960, serif = '"Noto Serif TC","Source Han Serif TC","PMingLiU","MingLiU",serif';
+  const sky = x.createLinearGradient(0, 0, 0, H2); sky.addColorStop(0, '#0d1418'); sky.addColorStop(.45, '#3a3a33'); sky.addColorStop(.62, '#8a6a3c'); sky.addColorStop(.66, '#2a2f30'); sky.addColorStop(1, '#070a0b'); x.fillStyle = sky; x.fillRect(0, 0, W2, H2);
+  /* fog bands and a low sun */ const sun = x.createRadialGradient(330, 590, 10, 330, 590, 260); sun.addColorStop(0, 'rgba(255,214,150,.85)'); sun.addColorStop(.25, 'rgba(230,160,90,.35)'); sun.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = sun; x.fillRect(0, 300, W2, 500);
+  for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(200,200,190,${.04 + (i % 3) * .02})`; x.fillRect(0, 470 + i * 26 + (i * 37 % 11), W2, 10 + (i % 4) * 5); }
+  /* a destroyer in silhouette, half lost in the haze */ x.globalAlpha = .82; x.fillStyle = '#0b0e0f'; x.beginPath(); const hull = [[70, 628], [585, 628], [600, 610], [560, 612], [520, 604], [430, 604], [430, 588], [400, 588], [395, 560], [372, 560], [368, 520], [360, 520], [356, 560], [330, 562], [326, 586], [300, 586], [296, 548], [282, 548], [280, 586], [240, 588], [236, 570], [214, 570], [210, 596], [150, 598], [146, 586], [120, 586], [116, 602], [80, 606]]; hull.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); x.fill();
+  x.fillRect(363, 470, 4, 52); x.fillRect(350, 486, 30, 3); x.fillRect(118, 578, 30, 3); x.fillRect(196, 584, 30, 3); x.globalAlpha = 1;
+  /* water */ for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,${190 + (i % 5) * 8},120,${.25 - i * .005})`; x.fillRect(250 + Math.sin(i * 1.7) * 60 - (40 - i) * 1.5, 640 + i * 7, 60 + (40 - i) * 3, 2); }
+  /* grain */ for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; x.fillRect(Math.random() * W2, Math.random() * H2, 1.5, 1.5); }
+  /* title */ x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 14; x.fillStyle = '#efe6d2'; x.font = `bold 118px ${serif}`; x.fillText('消失的', W2 / 2, 200); x.fillStyle = '#d9a35a'; x.font = `bold 170px ${serif}`; x.fillText('1943', W2 / 2, 360); x.shadowBlur = 0;
+  x.strokeStyle = 'rgba(239,230,210,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(150, 392); x.lineTo(490, 392); x.stroke();
+  x.fillStyle = 'rgba(239,230,210,.8)'; x.font = `34px ${serif}`; x.fillText('電 影', W2 / 2, 860); x.strokeStyle = 'rgba(239,230,210,.25)'; x.lineWidth = 3; x.strokeRect(18, 18, W2 - 36, H2 - 36);
+  const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8;
+  /* paper slightly off the wall, four strips of tape; shaded by the room's baked light */
+  const z = 119.2, xw = 7.2 - .16, y0 = 7.5, w = 2.2, h = 3.3, n = V(-1, 0, 0), lit = litAt('P', z, xw - .5, y0 + h / 2, n), v = Math.min(1, lit[1] + lit[3] * 1.2), grp = new T.Group();
+  const quad = (zc, yc, lz, ly, mat, d) => { const m = new T.Mesh(new T.PlaneGeometry(lz, ly), mat); m.rotation.y = -Math.PI / 2; m.position.set(xw - d, yc, zc); return m; };
+  grp.add(quad(z, y0 + h / 2, w, h, new T.MeshBasicMaterial({ map: tx, color: new T.Color(v, v, v) }), 0));
+  const tape = new T.MeshBasicMaterial({ color: new T.Color(.85 * v, .82 * v, .7 * v), transparent: true, opacity: .8 });
+  for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const t = quad(z + a * (w / 2 - .05), y0 + h / 2 + b * (h / 2 - .05), .38, .12, tape, .01); t.rotation.z = a * b * .7; grp.add(t); }
+  return grp; };
+
 /* name plates over the doors: wording and compartment numbers from the drawing, plate itself assumed */
 B.plates = () => { const names = [...new Set(['0', '1', '2', 'A', 'H', 'M', 'P', 'S', 'Q', 'T', 'V', 'X', 'K', 'Z', 'Y', 'N', 'G', 'J'].flatMap(l => D.rooms[l].map(r => r[1].toUpperCase() + '|' + r[2])))], c = document.createElement('canvas'), CW = 512, CH = 64; c.width = 2048; c.height = 4096; const x = c.getContext('2d'); x.textAlign = 'center'; names.forEach((n, i) => { const X = (i % 4) * CW, Y = Math.floor(i / 4) * CH, [a, b] = n.split('|'); x.fillStyle = '#23292b'; x.fillRect(X, Y, CW, CH); x.fillStyle = '#ece9da'; x.font = 'bold 27px "Arial Narrow",Arial'; x.fillText(a, X + 256, Y + 29, 490); x.font = '21px Arial'; x.fillText(b, X + 256, Y + 55); });
   const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; const p = [], uv = [], k = [], put = (d, sd, r) => { const i = names.indexOf(r[1].toUpperCase() + '|' + r[2]), o = (sd > 0 ? (d.ext ? .1 : .12) : d.ext ? -.32 : -.12), n = d.w.n, y = d.y1 + .2, h = .3, L = 1.2, lit = litAt(d.l, d.c[0] + n[0] * sd * .5, d.c[1] + n[1] * sd * .5, y - 1, V(n[0] * sd, n[1] * sd, 0)), v = Math.min(1, lit[1] + lit[3] * 1.2), P = (t, yy) => [d.c[1] + d.ux[1] * t + n[1] * o, yy, d.c[0] + d.ux[0] * t + n[0] * o]; const s = sd > 0 ? 1 : -1, u0 = (i % 4) / 4, u1 = u0 + .25, v1 = 1 - Math.floor(i / 4) / 64, v0 = v1 - 1 / 64; const A = [P(-L * s, y), u0, v0], Bq = [P(L * s, y), u1, v0], Cq = [P(L * s, y + h * 1.0), u1, v1], Dq = [P(-L * s, y + h), u0, v1]; for (const q of [A, Bq, Cq, A, Cq, Dq]) { p.push(...q[0]); uv.push(q[1], q[2]); k.push(v, v, v); } };
